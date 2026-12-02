@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>骰子街 MACHI KORO｜多人輪流桌遊網頁版</title>
+  <meta name="description" content="完全依照桌遊《骰子街 MACHI KORO》官方繁體中文規則製作的多人輪流操作手機網頁遊戲，原版極簡幾何繪本風格、簡潔大字介面。" />
+  <style>
+    body {
+      --paper-bg: #F6F1E3;
+      --paper-elevated: #FFFDF8;
+      --paper-panel: #EFE8D5;
+      --paper-border: #D8CEB8;
+      --paper-shadow: #CEC3AA;
+      --ink-strong: #231F1A;
+      --ink-body: #3E382F;
+      --ink-muted: #6E6558;
+      --mk-blue: #2B7BB9;
+      --mk-blue-bg: #EDF6FC;
+      --mk-blue-border: #9AC8EB;
+      --mk-green: #2F8F5B;
+      --mk-green-bg: #ECF8F1;
+      --mk-green-border: #9ADBB6;
+      --mk-red: #D4463E;
+      --mk-red-bg: #FDF0EF;
+      --mk-red-border: #F0ACA8;
+      --mk-purple: #7B4B9C;
+      --mk-purple-bg: #F5EEF9;
+      --mk-purple-border: #CBB0DF;
+      --mk-gold: #E58D24;
+      --mk-gold-bg: #FFF8E6;
+      --mk-gold-border: #F4C77B;
+      --mk-unbuilt: #878075;
+      --mk-unbuilt-bg: #EFECE6;
+      --mk-unbuilt-border: #C2BBB0;
+      --font-sans: "PingFang TC", "Noto Sans TC", "Hiragino Maru Gothic ProN", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(circle at 50% 0%, #FFFDF7 0%, #F6F1E3 68%, #EDE5D0 100%);
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--paper-elevated);
+      border-bottom: 2px solid var(--paper-border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-logo-badge {
+      background: var(--mk-blue);
+      color: #FFF;
+      font-weight: 900;
+      font-size: 17px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 0 #1B5482;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 38px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--paper-bg);
+      border: 1.5px solid var(--paper-border);
+      color: var(--ink-strong);
+      font-size: 14.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 var(--paper-shadow);
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .setup-screen {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+      width: 100%;
+    }
+
+    .hero-card {
+      background: #FFFFFF;
+      border: 3px solid #FFF;
+      outline: 2px solid var(--paper-border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 5px 0 var(--paper-shadow), 0 10px 24px rgba(45, 35, 20, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .hero-skyline {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .hero-h1 {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--mk-blue);
+    }
+
+    .hero-en {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--mk-gold);
+      margin-bottom: 8px;
+    }
+
+    .hero-tagline {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-body);
+    }
+
+    .setup-panel {
+      background: var(--paper-elevated);
+      border: 2px solid var(--paper-border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 0 var(--paper-shadow);
+      margin-bottom: 16px;
+    }
+
+    .setup-label {
+      display: block;
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: var(--ink-strong);
+    }
+
+    .count-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .count-btn {
+      min-height: 52px;
+      border-radius: 14px;
+      font-size: 19px;
+      font-weight: 900;
+      background: var(--paper-bg);
+      border: 2px solid var(--paper-border);
+      color: var(--ink-body);
+      box-shadow: 0 3px 0 var(--paper-shadow);
+    }
+
+    .count-btn.active {
+      background: var(--mk-blue);
+      border-color: #1D5C8C;
+      color: #FFF;
+      box-shadow: 0 3px 0 #174970;
+    }
+
+    .player-inputs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .player-setup-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFF;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 2px solid var(--paper-border);
+    }
+
+    .mayor-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      color: #FFF;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mayor-name-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink-strong);
+      padding: 6px 4px;
+      outline: none;
+    }
+
+    .seat-type-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      border: 1.5px solid var(--paper-border);
+      background: var(--paper-bg);
+      color: var(--ink-body);
+      flex-shrink: 0;
+    }
+
+    .seat-type-btn.is-ai {
+      background: #F5EEF9;
+      border-color: var(--mk-purple-border);
+      color: var(--mk-purple);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: var(--paper-bg);
+      border: 2px solid var(--paper-border);
+      text-align: left;
+      color: var(--ink-body);
+      box-shadow: 0 2px 0 var(--paper-shadow);
+    }
+
+    .mode-btn.active {
+      background: var(--mk-gold-bg);
+      border-color: var(--mk-gold);
+      color: #5E3403;
+      box-shadow: 0 3px 0 #C77719;
+    }
+
+    .mode-btn-title {
+      display: block;
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 2px;
+    }
+
+    .mode-btn-desc {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0.88;
+    }
+
+    .primary-cta-btn {
+      width: 100%;
+      min-height: 60px;
+      border-radius: 16px;
+      background: var(--mk-green);
+      color: #FFF;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      border: 2px solid #216B43;
+      box-shadow: 0 5px 0 #1B5937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease;
+    }
+
+    .primary-cta-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1B5937;
+    }
+
+    .resume-btn {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 14px;
+      background: var(--mk-gold-bg);
+      color: #6B3D06;
+      font-size: 18px;
+      font-weight: 900;
+      border: 2px solid var(--mk-gold);
+      box-shadow: 0 3px 0 #C97A18;
+      margin-bottom: 12px;
+    }
+
+    .scoreboard-strip {
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px 6px;
+    }
+
+    .scoreboard-strip.players-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scoreboard-strip.players-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .scoreboard-strip.players-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    @media (max-width: 520px) {
+      .scoreboard-strip.players-3 .mayor-score-card { padding: 7px 7px; }
+      .scoreboard-strip.players-3 .mayor-score-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      .scoreboard-strip.players-3 .landmark-pips { gap: 3px; }
+    }
+
+    @media (min-width: 560px) {
+      .scoreboard-strip.players-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .mayor-score-card {
+      position: relative;
+      background: #FFF;
+      border: 2.5px solid var(--paper-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      text-align: left;
+      box-shadow: 0 2px 0 var(--paper-shadow);
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .mayor-score-card.is-active {
+      border-color: var(--mayor-color, var(--mk-blue));
+      background: var(--mayor-light, #FFFDF8);
+      box-shadow: 0 3px 0 var(--mayor-color, var(--mk-blue));
+    }
+
+    .mayor-score-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .mayor-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mayor-badge-mini {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .mayor-score-name {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink-strong);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mayor-score-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mayor-coin-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #7A4B06;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .landmark-pips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lm-pip {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #EBE6DA;
+      color: #9A9182;
+      border: 1px solid #CFC7B6;
+    }
+
+    .lm-pip.built {
+      background: var(--mk-gold);
+      color: #FFF;
+      border-color: #B86D14;
+    }
+
+    .coin-delta-badge {
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      animation: popDelta 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+
+    .coin-delta-badge.plus { background: var(--mk-green); }
+    .coin-delta-badge.minus { background: var(--mk-red); }
+
+    @keyframes popDelta {
+      0% { transform: scale(0.4) translateY(6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .turn-stage {
+      margin: 6px 12px 10px;
+      background: #FFFFFF;
+      border: 3px solid #FFF;
+      outline: 2px solid var(--paper-border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 4px 0 var(--paper-shadow);
+    }
+
+    .turn-stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .turn-owner-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .turn-phase-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 900;
+      background: var(--paper-panel);
+      color: var(--ink-body);
+    }
+
+    .turn-phase-pill.phase-roll { background: #D6EBFA; color: #154368; }
+    .turn-phase-pill.phase-build { background: #D4F2E0; color: #164B2E; }
+    .turn-phase-pill.phase-action { background: #E9D9F4; color: #412158; }
+
+    .dice-tray {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dice-visual-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 70px;
+    }
+
+    .die-cube {
+      width: 66px;
+      height: 66px;
+      background: #FFFFFF;
+      border: 3px solid #2C353D;
+      border-radius: 16px;
+      box-shadow: 0 5px 0 #2C353D;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 9px;
+      gap: 3px;
+    }
+
+    .die-cube.die-second {
+      background: #FFF9EB;
+      border-color: #B76E14;
+      box-shadow: 0 5px 0 #B76E14;
+    }
+
+    .die-cube.rolling {
+      animation: shakeDie 0.42s ease-in-out infinite;
+    }
+
+    @keyframes shakeDie {
+      0% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-14deg) translateY(-6px); }
+      50% { transform: rotate(12deg) translateY(2px); }
+      75% { transform: rotate(-8deg) translateY(-4px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    .pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #231F1A;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .pip.pip-one {
+      width: 15px;
+      height: 15px;
+      background: var(--mk-red);
+    }
+
+    .roll-total-callout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roll-sum-badge {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--ink-strong);
+      line-height: 1.1;
+    }
+
+    .roll-doubles-tag {
+      font-size: 14px;
+      font-weight: 900;
+      color: #B8620A;
+      background: #FDE8BE;
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-top: 3px;
+    }
+
+    .roll-btn-group {
+      display: grid;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .roll-btn-group.two-choices {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .roll-action-btn {
+      min-height: 58px;
+      border-radius: 15px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #FFF;
+      background: var(--mk-blue);
+      border: 2px solid #1C5A8A;
+      box-shadow: 0 4px 0 #174970;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+
+    .roll-action-btn.two-dice-btn {
+      background: var(--mk-gold);
+      border-color: #B86B11;
+      box-shadow: 0 4px 0 #99580C;
+    }
+
+    .roll-action-btn.keep-btn {
+      background: var(--mk-green);
+      border-color: #1F6841;
+      box-shadow: 0 4px 0 #185233;
+    }
+
+    .roll-action-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+    }
+
+    .turn-events-box {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .event-chip {
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 15.5px;
+      font-weight: 800;
+      border-left: 5px solid var(--paper-border);
+      background: var(--paper-bg);
+    }
+
+    .event-chip.ev-red { background: var(--mk-red-bg); border-left-color: var(--mk-red); color: #6E1D19; }
+    .event-chip.ev-green { background: var(--mk-green-bg); border-left-color: var(--mk-green); color: #164B2E; }
+    .event-chip.ev-blue { background: var(--mk-blue-bg); border-left-color: var(--mk-blue); color: #154368; }
+    .event-chip.ev-purple { background: var(--mk-purple-bg); border-left-color: var(--mk-purple); color: #412158; }
+    .event-chip.ev-landmark { background: var(--mk-gold-bg); border-left-color: var(--mk-gold); color: #6B3D06; }
+    .event-chip.ev-empty { color: var(--ink-muted); text-align: center; border-left: none; }
+
+    .purple-prompt-box {
+      margin-top: 12px;
+      background: var(--mk-purple-bg);
+      border: 2px solid var(--mk-purple);
+      border-radius: 15px;
+      padding: 14px;
+    }
+
+    .purple-prompt-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #412158;
+      margin: 0 0 10px;
+    }
+
+    .tv-target-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tv-target-btn {
+      min-height: 50px;
+      background: #FFF;
+      border: 2px solid var(--mk-purple-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink-strong);
+      box-shadow: 0 2px 0 var(--mk-purple-border);
+    }
+
+    .swap-section-label {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #412158;
+      margin: 8px 0 6px;
+    }
+
+    .swap-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .swap-card-chip {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 11px;
+      background: #FFF;
+      border: 2px solid var(--paper-border);
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swap-card-chip.selected {
+      background: var(--mk-purple);
+      border-color: #4D2A66;
+      color: #FFF;
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 4px 12px 10px;
+      position: sticky;
+      top: 58px;
+      z-index: 30;
+      background: linear-gradient(180deg, var(--paper-bg) 82%, rgba(246, 241, 227, 0));
+    }
+
+    .tab-btn {
+      min-height: 50px;
+      padding: 0 10px;
+      border-radius: 14px;
+      background: var(--paper-elevated);
+      border: 2px solid var(--paper-border);
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 var(--paper-shadow);
+    }
+
+    .tab-btn.active {
+      background: var(--ink-strong);
+      border-color: var(--ink-strong);
+      color: #FFF;
+      box-shadow: 0 3px 0 #000;
+    }
+
+    .tab-badge {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 900;
+      background: var(--mk-gold);
+      color: #FFF;
+      white-space: nowrap;
+    }
+
+    .board-section {
+      padding: 0 12px 16px;
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 2px 10px;
+      gap: 8px;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink-strong);
+      white-space: nowrap;
+    }
+
+    .section-sub {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      min-height: 40px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--paper-elevated);
+      border: 1.5px solid var(--paper-border);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-body);
+      white-space: nowrap;
+    }
+
+    .filter-pill.active {
+      background: var(--mk-blue);
+      border-color: #1D5C8C;
+      color: #FFF;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 620px) {
+      .card-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    .mk-card {
+      position: relative;
+      background: #FFFFFF;
+      padding: 5px;
+      border-radius: 16px;
+      border: 1.5px solid #D9D0BE;
+      box-shadow: 0 3px 0 #CFC5B0, 0 5px 12px rgba(40, 32, 20, 0.06);
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      min-width: 0;
+    }
+
+    .mk-card:active { transform: translateY(2px); }
+
+    .mk-card.can-afford-ring {
+      border-color: var(--mk-green);
+      box-shadow: 0 3px 0 #26784B, 0 0 0 2px rgba(47, 143, 91, 0.25);
+    }
+
+    .mk-card.is-sold-out {
+      opacity: 0.48;
+      filter: grayscale(0.7);
+    }
+
+    .mk-card-inner {
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      border: 1px solid transparent;
+    }
+
+    .mk-card.color-blue .mk-card-inner { background: var(--mk-blue-bg); border-color: var(--mk-blue-border); }
+    .mk-card.color-blue .mk-card-banner { background: var(--mk-blue); }
+
+    .mk-card.color-green .mk-card-inner { background: var(--mk-green-bg); border-color: var(--mk-green-border); }
+    .mk-card.color-green .mk-card-banner { background: var(--mk-green); }
+
+    .mk-card.color-red .mk-card-inner { background: var(--mk-red-bg); border-color: var(--mk-red-border); }
+    .mk-card.color-red .mk-card-banner { background: var(--mk-red); }
+
+    .mk-card.color-purple .mk-card-inner { background: var(--mk-purple-bg); border-color: var(--mk-purple-border); }
+    .mk-card.color-purple .mk-card-banner { background: var(--mk-purple); }
+
+    .mk-card.color-landmark-built .mk-card-inner { background: var(--mk-gold-bg); border-color: var(--mk-gold-border); }
+    .mk-card.color-landmark-built .mk-card-banner { background: var(--mk-gold); }
+
+    .mk-card.color-landmark-unbuilt .mk-card-inner {
+      background: var(--mk-unbuilt-bg);
+      border: 1.5px dashed var(--mk-unbuilt-border);
+    }
+    .mk-card.color-landmark-unbuilt .mk-card-banner { background: var(--mk-unbuilt); }
+    .mk-card.color-landmark-unbuilt .card-art-svg { filter: grayscale(0.9) opacity(0.68); }
+
+    .mk-card-banner {
+      color: #FFF;
+      font-size: 21px;
+      font-weight: 900;
+      text-align: center;
+      padding: 3px 8px;
+      line-height: 1.2;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mk-card-banner.landmark-banner {
+      font-size: 14.5px;
+      letter-spacing: 1px;
+      padding: 5px 8px;
+    }
+
+    .mk-card-body {
+      padding: 7px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .mk-card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mk-card-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink-strong);
+      line-height: 1.2;
+    }
+
+    .card-art-wrap {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #FFF;
+    }
+
+    .card-art-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .mk-card-effect {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink-body);
+      line-height: 1.32;
+      min-height: 38px;
+    }
+
+    .mk-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .mk-qty-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(0, 0, 0, 0.12);
+      color: var(--ink-strong);
+    }
+
+    .mk-qty-pill.owned-stack {
+      background: var(--ink-strong);
+      color: #FFF;
+      font-size: 15px;
+    }
+
+    .mk-build-tag {
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 900;
+      background: var(--mk-green);
+      color: #FFF;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 253, 248, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 2px solid var(--paper-border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-bar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .wallet-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 17.5px;
+      font-weight: 900;
+      color: var(--ink-strong);
+      white-space: nowrap;
+    }
+
+    .pass-build-btn {
+      min-height: 46px;
+      padding: 8px 15px;
+      border-radius: 13px;
+      background: var(--ink-strong);
+      color: #FFF;
+      font-size: 16px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 #000;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(28, 24, 18, 0.58);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @media (min-width: 560px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--paper-elevated);
+      border: 3px solid #FFF;
+      outline: 2px solid var(--paper-border);
+      border-radius: 22px;
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+      animation: slideUp 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-close-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .close-pill-btn {
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--paper-panel);
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink-body);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .jumbo-card-frame {
+      max-width: 310px;
+      margin: 0 auto 14px;
+    }
+
+    .jumbo-card-frame .mk-card-banner { font-size: 26px; padding: 6px 10px; }
+    .jumbo-card-frame .mk-card-name { font-size: 23px; }
+    .jumbo-card-frame .mk-card-effect { font-size: 17px; line-height: 1.45; min-height: auto; padding: 4px 0; }
+
+    .card-meta-box {
+      background: var(--paper-bg);
+      border: 1.5px solid var(--paper-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-body);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .build-confirm-btn {
+      width: 100%;
+      min-height: 56px;
+      border-radius: 15px;
+      background: var(--mk-green);
+      color: #FFF;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #1B5937;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .build-confirm-btn:disabled {
+      background: #B9B2A4;
+      box-shadow: none;
+      color: #F4F1EA;
+      cursor: not-allowed;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: #FFF;
+      border: 1px solid var(--paper-border);
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .rule-block {
+      background: #FFF;
+      border: 1.5px solid var(--paper-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .rule-block h4 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .rule-block p, .rule-block li {
+      margin: 4px 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-body);
+    }
+
+    .victory-banner {
+      text-align: center;
+      padding: 10px 0 16px;
+    }
+
+    .victory-trophy {
+      font-size: 54px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="top-header" id="top-header">
+      <div class="brand-title">
+        <span class="brand-logo-badge">骰子街</span>
+        <span class="brand-sub" id="turn-counter-badge">MACHI KORO</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-sound" aria-label="切換音效">🔊</button>
+        <button type="button" class="icon-btn" id="btn-rules">規則</button>
+        <button type="button" class="icon-btn hidden" id="btn-logs">紀錄</button>
+        <button type="button" class="icon-btn hidden" id="btn-new-game">新局</button>
+      </div>
+    </header>
+
+    <main id="setup-view" class="setup-screen">
+      <section class="hero-card">
+        <svg viewBox="0 0 340 92" class="hero-skyline" aria-hidden="true">
+          <rect width="340" height="92" rx="14" fill="#E6F4FC"/>
+          <circle cx="48" cy="26" r="14" fill="#F8C94E"/>
+          <rect x="92" y="18" width="38" height="11" rx="5.5" fill="#FFF"/>
+          <rect x="236" y="14" width="44" height="12" rx="6" fill="#FFF"/>
+          <path d="M0 74 H340 V92 H0 Z" fill="#82C96E"/>
+          <rect x="22" y="54" width="36" height="20" rx="3" fill="#E6B84C"/>
+          <rect x="68" y="42" width="44" height="32" rx="2" fill="#FFF9EC" stroke="#8C6239" stroke-width="2"/>
+          <polygon points="64,44 90,26 116,44" fill="#D9534F"/>
+          <rect x="124" y="24" width="38" height="50" rx="2" fill="#2B7BB9"/>
+          <g fill="#EBF8FF">
+            <rect x="131" y="31" width="9" height="7" rx="1"/><rect x="145" y="31" width="9" height="7" rx="1"/>
+            <rect x="131" y="43" width="9" height="7" rx="1"/><rect x="145" y="43" width="9" height="7" rx="1"/>
+            <rect x="131" y="55" width="9" height="7" rx="1"/><rect x="145" y="55" width="9" height="7" rx="1"/>
+          </g>
+          <circle cx="196" cy="44" r="20" fill="none" stroke="#E58D24" stroke-width="2.5"/>
+          <path d="M185 74L196 44L207 74" fill="none" stroke="#4A5568" stroke-width="2.5"/>
+          <circle cx="196" cy="24" r="3.5" fill="#D4463E"/>
+          <circle cx="216" cy="44" r="3.5" fill="#2B7BB9"/>
+          <circle cx="176" cy="44" r="3.5" fill="#2F8F5B"/>
+          <path d="M236 74 C246 56 251 38 254 14 H258 C261 38 266 56 276 74 Z" fill="#D4463E"/>
+          <rect x="249" y="36" width="14" height="6" fill="#FFF"/>
+          <rect x="244" y="53" width="24" height="6" fill="#FFF"/>
+          <polygon points="304,36 290,62 318,62" fill="#2F8F5B"/>
+          <rect x="301" y="62" width="6" height="12" fill="#8B5A2B"/>
+        </svg>
+        <h1 class="hero-h1">骰子街</h1>
+        <div class="hero-en">MACHI KORO</div>
+        <p class="hero-tagline">擲出好運、建設產業，搶先完成 4 座地標！</p>
+      </section>
+
+      <button type="button" id="btn-resume-saved" class="resume-btn hidden">
+        📂 繼續上一局未完成的遊戲
+      </button>
+
+      <section class="setup-panel">
+        <label class="setup-label">1. 選擇遊玩人數（2～4 人同機輪流）</label>
+        <div class="count-selector" id="player-count-selector">
+          <button type="button" class="count-btn" data-count="2">2 人對戰</button>
+          <button type="button" class="count-btn active" data-count="3">3 人同樂</button>
+          <button type="button" class="count-btn" data-count="4">4 人滿局</button>
+        </div>
+
+        <label class="setup-label">2. 市長名稱（點擊右側可切換真人／電腦）</label>
+        <div class="player-inputs-list" id="player-inputs-list"></div>
+
+        <label class="setup-label">3. 建築藍圖市場規則</label>
+        <div class="mode-selector" id="market-mode-selector">
+          <button type="button" class="mode-btn active" data-mode="standard">
+            <span class="mode-btn-title">標準全開市場</span>
+            <span class="mode-btn-desc">基本版規則：全部 15 種建築皆可購買</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="variant10">
+            <span class="mode-btn-title">隨機 10 種市場</span>
+            <span class="mode-btn-desc">官方變體：牌庫翻出 10 種，售完自動補牌</span>
+          </button>
+        </div>
+      </section>
+
+      <button type="button" id="btn-start-game" class="primary-cta-btn">
+        🎲 開始建設骰子街！
+      </button>
+    </main>
+
+    <main id="game-view" class="hidden">
+      <section id="scoreboard-strip" class="scoreboard-strip" aria-label="市長計分板"></section>
+      <section id="turn-stage" class="turn-stage" aria-live="polite"></section>
+      <nav class="main-tabs" aria-label="畫面切換">
+        <button type="button" class="tab-btn active" id="tab-city" data-tab="city">
+          🏙️ 我的城市 <span class="tab-badge" id="city-lm-badge">0/4</span>
+        </button>
+        <button type="button" class="tab-btn" id="tab-market" data-tab="market">
+          🏪 藍圖市場 <span class="tab-badge hidden" id="market-afford-badge">可蓋</span>
+        </button>
+      </nav>
+      <section id="board-content" class="board-section"></section>
+    </main>
+
+    <footer id="bottom-bar" class="bottom-bar hidden">
+      <div class="bottom-bar-inner">
+        <div class="wallet-status" id="bottom-wallet-status"></div>
+        <button type="button" class="pass-build-btn" id="btn-pass-build">
+          ⏭️ 不建設，換下一位
+        </button>
+      </div>
+    </footer>
+
+    <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script>
+  (function() {
+    "use strict";
+
+    const CATEGORY_META = {
+      blue: { id: 'blue', name: '初級產業', timing: '任何人擲出', headerBg: '#2B7BB9', cardBg: '#EDF6FC', border: '#9AC8EB', text: '#154368', badgeBg: '#D6EBFA' },
+      green: { id: 'green', name: '次級產業', timing: '自己擲出', headerBg: '#2F8F5B', cardBg: '#ECF8F1', border: '#9ADBB6', text: '#164B2E', badgeBg: '#D4F2E0' },
+      red: { id: 'red', name: '餐飲業', timing: '別人擲出', headerBg: '#D4463E', cardBg: '#FDF0EF', border: '#F0ACA8', text: '#6E1D19', badgeBg: '#FADBD9' },
+      purple: { id: 'purple', name: '重要建築', timing: '自己擲出', headerBg: '#7B4B9C', cardBg: '#F5EEF9', border: '#CBB0DF', text: '#412158', badgeBg: '#E9D9F4' },
+      landmark: { id: 'landmark', name: '地標建築', timing: '永久能力', headerBg: '#E58D24', cardBg: '#FFF8E6', border: '#F4C77B', text: '#6B3D06', badgeBg: '#FDE8BE' }
+    };
+
+    const ICON_META = {
+      wheat: { id: 'wheat', label: '農作', name: '麥穗符號' },
+      cow: { id: 'cow', label: '畜牧', name: '乳牛符號' },
+      gear: { id: 'gear', label: '資源', name: '齒輪符號' },
+      bread: { id: 'bread', label: '商店', name: '麵包商店符號' },
+      cup: { id: 'cup', label: '餐飲', name: '咖啡杯符號' },
+      factory: { id: 'factory', label: '工廠', name: '工廠符號' },
+      fruit: { id: 'fruit', label: '市集', name: '蔬果符號' },
+      major: { id: 'major', label: '重要', name: '地標塔符號' }
+    };
+
+    function getTypeIconSVG(iconId, size = 20) {
+      const svgs = {
+        wheat: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F2B632" stroke="#fff" stroke-width="1.5"/><path d="M12 19V7M12 9C9.5 9 8 7.5 8 5.5C10 5.5 11.5 7 12 9ZM12 9C14.5 9 16 7.5 16 5.5C14 5.5 12.5 7 12 9ZM12 13C9.5 13 8 11.5 8 9.5C10 9.5 11.5 11 12 13ZM12 13C14.5 13 16 11.5 16 9.5C14 9.5 12.5 11 12 13ZM12 17C9.8 17 8.5 15.7 8.5 13.8C10.3 13.8 11.6 15.1 12 17ZM12 17C14.2 17 15.5 15.7 15.5 13.8C13.7 13.8 12.4 15.1 12 17Z" fill="#FFFDF7" stroke="#FFFDF7" stroke-width="0.6" stroke-linecap="round"/></svg>`,
+        cow: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#469668" stroke="#fff" stroke-width="1.5"/><path d="M6 8L4.5 6.5M18 8L19.5 6.5" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><rect x="6.5" y="7.5" width="11" height="9.5" rx="3.5" fill="#FFF"/><rect x="7.5" y="13" width="9" height="4.5" rx="2.2" fill="#F7C6C2"/><circle cx="9.5" cy="10.5" r="1.1" fill="#2A2A2A"/><circle cx="14.5" cy="10.5" r="1.1" fill="#2A2A2A"/><circle cx="10.2" cy="15.2" r="0.8" fill="#B56560"/><circle cx="13.8" cy="15.2" r="0.8" fill="#B56560"/></svg>`,
+        gear: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#5D7388" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="12" r="4.5" stroke="#FFF" stroke-width="2.4"/><path d="M12 4.5V6.8M12 17.2V19.5M4.5 12H6.8M17.2 12H19.5M6.7 6.7L8.4 8.4M15.6 15.6L17.3 17.3M17.3 6.7L15.6 8.4M8.4 15.6L6.7 17.3" stroke="#FFF" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+        bread: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#D9822B" stroke="#fff" stroke-width="1.5"/><path d="M6.5 11.5C6.5 8.5 8.8 7 12 7C15.2 7 17.5 8.5 17.5 11.5C17.5 12.4 16.9 13 16.2 13.2V16.5C16.2 17.1 15.7 17.5 15.2 17.5H8.8C8.3 17.5 7.8 17.1 7.8 16.5V13.2C7.1 13 6.5 12.4 6.5 11.5Z" fill="#FFFDF7"/><path d="M10 9.5L9.5 11.5M12.3 9.2L12 11.4M14.5 9.5L14.2 11.5" stroke="#D9822B" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+        cup: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#D4463E" stroke="#fff" stroke-width="1.5"/><path d="M7 9.5H15.5V13.5C15.5 15.7 13.7 17.2 11.25 17.2C8.8 17.2 7 15.7 7 13.5V9.5Z" fill="#FFF"/><path d="M15.5 10.5H17C18 10.5 18.6 11.2 18.6 12.1C18.6 13 18 13.7 17 13.7H15.5" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/><path d="M6.2 18.3H16.8" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+        factory: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2F8F5B" stroke="#fff" stroke-width="1.5"/><path d="M6 17.5V11.5L10 13.8V11.5L14 13.8V8H17.5V17.5H6Z" fill="#FFF"/><rect x="8" y="14.8" width="2" height="2.7" fill="#2F8F5B"/><rect x="12" y="14.8" width="2" height="2.7" fill="#2F8F5B"/></svg>`,
+        fruit: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#E05A47" stroke="#fff" stroke-width="1.5"/><path d="M12 8.8C10 8.5 7.5 9.8 7.5 12.8C7.5 15.8 9.6 17.8 12 17.5C14.4 17.8 16.5 15.8 16.5 12.8C16.5 9.8 14 8.5 12 8.8Z" fill="#FFF"/><path d="M12 8.8C12 7.2 13.2 6.2 14.5 6" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+        major: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#8B56AD" stroke="#fff" stroke-width="1.5"/><path d="M12 5L14.5 17.5H9.5L12 5Z" fill="#FFF"/><path d="M8 18H16M9.5 13H14.5M10.3 9.5H13.7" stroke="#FFF" stroke-width="1.7" stroke-linecap="round"/></svg>`
+      };
+      return svgs[iconId] || svgs.major;
+    }
+
+    function getCoinSVG(amount = 1, size = 28) {
+      let fillOuter = '#ECA937', fillInner = '#F9D36B', stroke = '#B97814', textFill = '#6E4104';
+      if (amount >= 10) {
+        fillOuter = '#F2B728'; fillInner = '#FFE484'; stroke = '#B87E08'; textFill = '#694300';
+      } else if (amount >= 5) {
+        fillOuter = '#B4C0CB'; fillInner = '#E5ECF2'; stroke = '#6F7E8C'; textFill = '#33414F';
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" class="coin-svg" aria-hidden="true"><circle cx="18" cy="19" r="15.5" fill="rgba(0,0,0,0.14)"/><circle cx="18" cy="17.5" r="15.5" fill="${fillOuter}" stroke="${stroke}" stroke-width="2"/><circle cx="18" cy="17.5" r="11.8" fill="${fillInner}" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 2"/><text x="18" y="22.5" text-anchor="middle" font-size="${String(amount).length > 1 ? '13.5' : '15.5'}" font-weight="900" fill="${textFill}" font-family="system-ui, sans-serif">${amount}</text></svg>`;
+    }
+
+    function getCardArtSVG(cardId) {
+      const arts = {
+        wheat_field: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#DDF0FA"/><circle cx="132" cy="20" r="10" fill="#F8C94E"/><rect x="18" y="16" width="26" height="9" rx="4.5" fill="#FFF"/><path d="M0 58 Q80 48 160 58 L160 88 L0 88 Z" fill="#E6B84C"/><path d="M0 68 Q80 60 160 68 L160 88 L0 88 Z" fill="#CC9633"/><g stroke="#FFF5D6" stroke-width="2.2" stroke-linecap="round"><path d="M36 74V34 M36 42L30 37 M36 42L42 37 M36 51L30 46 M36 51L42 46 M36 60L30 55 M36 60L42 55"/><path d="M65 72V28 M65 36L59 31 M65 36L71 31 M65 45L59 40 M65 45L71 40 M65 54L59 49 M65 54L71 49"/><path d="M95 72V30 M95 38L89 33 M95 38L101 33 M95 47L89 42 M95 47L101 42 M95 56L89 51 M95 56L101 51"/><path d="M124 74V36 M124 44L118 39 M124 44L130 39 M124 53L118 48 M124 53L130 48"/></g></svg>`,
+        ranch: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#DCF1FC"/><rect x="20" y="14" width="30" height="10" rx="5" fill="#FFF"/><path d="M0 56 Q80 44 160 58 L160 88 L0 88 Z" fill="#79C36A"/><g stroke="#FFF" stroke-width="3" stroke-linecap="round"><path d="M12 56V72 M32 54V70 M128 55V71 M148 57V73"/><path d="M8 61H38 M8 67H38 M122 61H152 M122 67H152"/></g><rect x="56" y="36" width="44" height="26" rx="7" fill="#FFF" stroke="#2D3748" stroke-width="2"/><path d="M68 37 C72 46 82 46 84 37 Z" fill="#2D3748"/><circle cx="90" cy="50" r="5" fill="#2D3748"/><rect x="61" y="61" width="5" height="12" rx="2" fill="#FFF" stroke="#2D3748" stroke-width="1.8"/><rect x="89" y="61" width="5" height="12" rx="2" fill="#FFF" stroke="#2D3748" stroke-width="1.8"/><rect x="44" y="29" width="20" height="18" rx="6" fill="#FFF" stroke="#2D3748" stroke-width="2"/><rect x="45" y="40" width="18" height="8" rx="4" fill="#F6B7B2"/><circle cx="50" cy="35" r="1.8" fill="#2D3748"/><circle cx="58" cy="35" r="1.8" fill="#2D3748"/></svg>`,
+        bakery: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#E3F5EA"/><rect y="68" width="160" height="20" fill="#D5CCB8"/><rect x="38" y="28" width="84" height="44" rx="3" fill="#FFF9EC" stroke="#8C6239" stroke-width="2"/><polygon points="32,30 80,10 128,30" fill="#D96B43" stroke="#8C4227" stroke-width="2"/><g><rect x="36" y="30" width="14" height="11" rx="3" fill="#D94B43"/><rect x="50" y="30" width="15" height="11" rx="3" fill="#FFF"/><rect x="65" y="30" width="15" height="11" rx="3" fill="#D94B43"/><rect x="80" y="30" width="15" height="11" rx="3" fill="#FFF"/><rect x="95" y="30" width="15" height="11" rx="3" fill="#D94B43"/><rect x="110" y="30" width="14" height="11" rx="3" fill="#FFF"/></g><rect x="48" y="46" width="34" height="18" rx="2" fill="#BFE6F7" stroke="#8C6239" stroke-width="1.8"/><ellipse cx="65" cy="57" rx="10" ry="5.5" fill="#E59A38"/><rect x="92" y="45" width="20" height="27" rx="2" fill="#A66E38"/><circle cx="108" cy="59" r="1.8" fill="#FFE082"/></svg>`,
+        cafe: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#FCE8E6"/><rect y="68" width="160" height="20" fill="#D9CFC5"/><rect x="30" y="22" width="76" height="50" rx="3" fill="#F5D9C4" stroke="#9C4A3E" stroke-width="2"/><rect x="26" y="18" width="84" height="9" rx="3" fill="#B83B35"/><path d="M30 34H106L102 44H34Z" fill="#2E8B57"/><rect x="40" y="48" width="28" height="16" rx="2" fill="#FFF" stroke="#9C4A3E" stroke-width="1.8"/><rect x="76" y="46" width="18" height="26" rx="2" fill="#8C4237"/><circle cx="128" cy="48" r="15" fill="#FFF" stroke="#D4463E" stroke-width="2.5"/><path d="M120 45H133V51C133 54.5 130 57 126.5 57C123 57 120 54.5 120 51V45Z" fill="#D4463E"/><path d="M133 46.5H135.5C137 46.5 138 47.5 138 49C138 50.5 137 51.5 135.5 51.5H133" stroke="#D4463E" stroke-width="2"/><path d="M124 41C124 39 125.5 39 125.5 37M129 41C129 39 130.5 39 130.5 37" stroke="#D4463E" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+        convenience_store: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#E3F5EA"/><rect y="68" width="160" height="20" fill="#CBD5E0"/><rect x="24" y="24" width="112" height="48" rx="3" fill="#FFF" stroke="#4A5568" stroke-width="2"/><rect x="20" y="20" width="120" height="5" rx="2" fill="#F28C28"/><rect x="20" y="25" width="120" height="5" fill="#2F8F5B"/><rect x="20" y="30" width="120" height="5" rx="1" fill="#2B7BB9"/><rect x="34" y="42" width="38" height="24" rx="2" fill="#C6ECFA" stroke="#4A5568" stroke-width="1.6"/><rect x="80" y="40" width="44" height="32" rx="2" fill="#B3E5FC" stroke="#4A5568" stroke-width="1.8"/><line x1="102" y1="40" x2="102" y2="72" stroke="#4A5568" stroke-width="1.8"/><circle cx="14" cy="58" r="7" fill="#5BB462"/><rect x="12.5" y="63" width="3" height="9" fill="#8B5A2B"/></svg>`,
+        forest: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#DCEFFC"/><path d="M0 64 Q80 54 160 64 L160 88 L0 88 Z" fill="#8CC974"/><rect x="39" y="56" width="8" height="16" fill="#8B5A2B"/><polygon points="43,20 23,46 63,46" fill="#2F855A"/><polygon points="43,32 20,60 66,60" fill="#38A169"/><rect x="76" y="56" width="9" height="19" fill="#744210"/><polygon points="80.5,10 56,40 105,40" fill="#276749"/><polygon points="80.5,24 52,59 109,59" fill="#2F855A"/><rect x="114" y="56" width="8" height="16" fill="#8B5A2B"/><polygon points="118,22 99,47 137,47" fill="#38A169"/><polygon points="118,34 96,60 140,60" fill="#48BB78"/></svg>`,
+        stadium: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#EFE5F7"/><rect y="68" width="160" height="20" fill="#88C478"/><line x1="28" y1="42" x2="22" y2="16" stroke="#553C7B" stroke-width="2.5"/><rect x="16" y="12" width="12" height="6" rx="2" fill="#F6C844" stroke="#553C7B" stroke-width="1.5"/><line x1="132" y1="42" x2="138" y2="16" stroke="#553C7B" stroke-width="2.5"/><rect x="132" y="12" width="12" height="6" rx="2" fill="#F6C844" stroke="#553C7B" stroke-width="1.5"/><path d="M22 40 Q80 28 138 40 L128 70 H32 Z" fill="#FFF" stroke="#6B46C1" stroke-width="2.2"/><path d="M26 48 H134" stroke="#9F7AEA" stroke-width="4"/><rect x="68" y="54" width="24" height="16" rx="6" fill="#6B46C1"/><polygon points="80,18 94,23 80,28" fill="#E53E3E"/><line x1="80" y1="18" x2="80" y2="35" stroke="#553C7B" stroke-width="2"/></svg>`,
+        tv_station: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#EFE5F7"/><rect y="68" width="160" height="20" fill="#CBD5E0"/><line x1="98" y1="30" x2="98" y2="9" stroke="#D53F8C" stroke-width="2.5"/><circle cx="98" cy="9" r="3.5" fill="#E53E3E"/><path d="M89 14 Q84 9 89 4 M107 14 Q112 9 107 4" stroke="#D53F8C" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="34" y="28" width="92" height="44" rx="4" fill="#FFF" stroke="#6B46C1" stroke-width="2"/><rect x="34" y="28" width="92" height="10" rx="2" fill="#805AD5"/><rect x="46" y="43" width="36" height="22" rx="3" fill="#BEE3F8" stroke="#553C7B" stroke-width="2"/><rect x="50" y="47" width="8" height="14" fill="#F6E05E"/><rect x="58" y="47" width="8" height="14" fill="#68D391"/><rect x="66" y="47" width="8" height="14" fill="#63B3ED"/><rect x="74" y="47" width="4" height="14" fill="#F687B3"/><rect x="94" y="48" width="20" height="24" rx="2" fill="#6B46C1"/></svg>`,
+        business_center: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#EFE5F7"/><rect y="70" width="160" height="18" fill="#CBD5E0"/><rect x="38" y="14" width="38" height="58" rx="2" fill="#FFF" stroke="#6B46C1" stroke-width="2"/><g fill="#B794F4"><rect x="44" y="20" width="10" height="7" rx="1"/><rect x="60" y="20" width="10" height="7" rx="1"/><rect x="44" y="32" width="10" height="7" rx="1"/><rect x="60" y="32" width="10" height="7" rx="1"/><rect x="44" y="44" width="10" height="7" rx="1"/><rect x="60" y="44" width="10" height="7" rx="1"/></g><rect x="82" y="24" width="40" height="48" rx="2" fill="#E9D8FD" stroke="#6B46C1" stroke-width="2"/><g fill="#805AD5"><rect x="89" y="31" width="10" height="7" rx="1"/><rect x="105" y="31" width="10" height="7" rx="1"/><rect x="89" y="43" width="10" height="7" rx="1"/><rect x="105" y="43" width="10" height="7" rx="1"/></g><circle cx="80" cy="60" r="11" fill="#F6AD55" stroke="#FFF" stroke-width="2"/><path d="M75 58H85L82 55M85 63H75L78 66" stroke="#FFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+        cheese_factory: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#E3F5EA"/><rect y="68" width="160" height="20" fill="#CBD5E0"/><rect x="108" y="14" width="14" height="28" rx="2" fill="#E57357" stroke="#2C5E43" stroke-width="1.8"/><circle cx="115" cy="8" r="4" fill="#FFF"/><path d="M28 68V34L54 22V34L80 22V34H128V68Z" fill="#FFFDF5" stroke="#2C5E43" stroke-width="2"/><polygon points="56,42 98,36 98,60 56,60" fill="#F6C844" stroke="#B7791F" stroke-width="2"/><circle cx="72" cy="52" r="3.5" fill="#D69E2E"/><circle cx="86" cy="46" r="2.8" fill="#D69E2E"/><circle cx="90" cy="55" r="2.2" fill="#D69E2E"/></svg>`,
+        furniture_factory: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#E3F5EA"/><rect y="68" width="160" height="20" fill="#CBD5E0"/><path d="M26 68V32L56 20V32L86 20V32H132V68Z" fill="#F7EFE2" stroke="#2F855A" stroke-width="2"/><rect x="36" y="42" width="24" height="26" rx="2" fill="#A66E38"/><g stroke="#8C4A1C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M84 36V61 M84 50H104 M104 50V61"/></g><rect x="82" y="47" width="24" height="5" rx="2" fill="#D9822B"/></svg>`,
+        mine: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#DCEFFC"/><polygon points="10,74 58,14 108,74" fill="#8C9BA5"/><polygon points="58,14 73,33 58,29 44,34" fill="#E2E8F0"/><polygon points="68,74 112,24 152,74" fill="#718096"/><rect y="70" width="160" height="18" fill="#B7A99A"/><path d="M44 72V42H78V72" fill="#2D3748" stroke="#C07A3E" stroke-width="5" stroke-linejoin="round"/><polygon points="94,54 128,54 124,68 98,68" fill="#4A5568" stroke="#2D3748" stroke-width="1.8"/><circle cx="102" cy="70" r="3.5" fill="#2D3748"/><circle cx="120" cy="70" r="3.5" fill="#2D3748"/><polygon points="100,54 108,45 116,54" fill="#F6C844"/><polygon points="110,54 118,46 125,54" fill="#63B3ED"/></svg>`,
+        family_restaurant: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#FCE8E6"/><rect y="68" width="160" height="20" fill="#D5CCB8"/><line x1="26" y1="22" x2="26" y2="68" stroke="#718096" stroke-width="3"/><circle cx="26" cy="22" r="11" fill="#D4463E" stroke="#FFF" stroke-width="2"/><circle cx="26" cy="22" r="5" fill="#FBD38D"/><rect x="46" y="34" width="90" height="36" rx="3" fill="#FFF9F2" stroke="#B83B35" stroke-width="2"/><polygon points="40,36 91,14 142,36" fill="#E05246" stroke="#9C2B23" stroke-width="2"/><rect x="56" y="45" width="22" height="15" rx="7" fill="#BEE3F8" stroke="#B83B35" stroke-width="1.8"/><rect x="104" y="45" width="22" height="15" rx="7" fill="#BEE3F8" stroke="#B83B35" stroke-width="1.8"/><rect x="84" y="46" width="14" height="24" rx="2" fill="#C05621"/></svg>`,
+        apple_orchard: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#DCEFFC"/><path d="M0 62 Q80 52 160 62 L160 88 L0 88 Z" fill="#82C96E"/><rect x="42" y="48" width="8" height="20" rx="2" fill="#8B5A2B"/><circle cx="46" cy="34" r="20" fill="#38A169"/><circle cx="38" cy="30" r="4" fill="#E53E3E"/><circle cx="52" cy="26" r="4" fill="#E53E3E"/><circle cx="48" cy="40" r="4" fill="#E53E3E"/><rect x="106" y="48" width="8" height="20" rx="2" fill="#8B5A2B"/><circle cx="110" cy="34" r="20" fill="#2F855A"/><circle cx="102" cy="32" r="4" fill="#E53E3E"/><circle cx="116" cy="28" r="4" fill="#E53E3E"/><circle cx="112" cy="41" r="4" fill="#E53E3E"/><polygon points="70,58 90,58 87,70 73,70" fill="#C68642" stroke="#744210" stroke-width="1.5"/><circle cx="77" cy="56" r="3.5" fill="#E53E3E"/><circle cx="83" cy="56" r="3.5" fill="#E53E3E"/></svg>`,
+        fruit_market: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#E3F5EA"/><rect y="68" width="160" height="20" fill="#D5CCB8"/><line x1="34" y1="28" x2="34" y2="68" stroke="#8B5A2B" stroke-width="3.5"/><line x1="126" y1="28" x2="126" y2="68" stroke="#8B5A2B" stroke-width="3.5"/><polygon points="24,30 38,14 122,14 136,30" fill="#38A169" stroke="#22543D" stroke-width="1.8"/><rect x="46" y="14" width="16" height="16" fill="#FFF"/><rect x="78" y="14" width="16" height="16" fill="#FFF"/><rect x="110" y="14" width="12" height="16" fill="#FFF"/><rect x="30" y="50" width="100" height="18" rx="2" fill="#D69E2E" stroke="#744210" stroke-width="1.8"/><circle cx="46" cy="46" r="5.5" fill="#E53E3E"/><circle cx="56" cy="46" r="5.5" fill="#E53E3E"/><circle cx="76" cy="46" r="5.5" fill="#ED8936"/><circle cx="86" cy="46" r="5.5" fill="#F6C844"/><circle cx="106" cy="46" r="5.5" fill="#48BB78"/><circle cx="115" cy="46" r="5.5" fill="#48BB78"/></svg>`,
+        train_station: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#FFF1D0"/><rect y="68" width="160" height="20" fill="#CBD5E0"/><line x1="0" y1="76" x2="160" y2="76" stroke="#4A5568" stroke-width="3" stroke-dasharray="8 4"/><rect x="20" y="32" width="66" height="38" rx="3" fill="#FFF" stroke="#B7791F" stroke-width="2"/><polygon points="16,34 53,14 90,34" fill="#DD6B20"/><circle cx="53" cy="27" r="6" fill="#FFF" stroke="#744210" stroke-width="1.6"/><path d="M53 24V27L55 28" stroke="#744210" stroke-width="1.5" stroke-linecap="round"/><rect x="44" y="48" width="18" height="22" rx="8" fill="#90CDF4"/><rect x="94" y="34" width="48" height="34" rx="8" fill="#3182CE" stroke="#1A365D" stroke-width="2"/><rect x="100" y="40" width="36" height="13" rx="3" fill="#EBF8FF"/><rect x="94" y="55" width="48" height="5" fill="#F6C844"/><circle cx="104" cy="63" r="3" fill="#FEFCBF"/><circle cx="132" cy="63" r="3" fill="#FEFCBF"/></svg>`,
+        shopping_mall: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#FFF1D0"/><rect y="68" width="160" height="20" fill="#CBD5E0"/><rect x="22" y="20" width="116" height="50" rx="4" fill="#FFF" stroke="#C05621" stroke-width="2"/><rect x="22" y="20" width="116" height="11" rx="2" fill="#ED8936"/><path d="M62 70V36C62 27 98 27 98 36V70Z" fill="#BEE3F8" stroke="#C05621" stroke-width="2"/><line x1="80" y1="30" x2="80" y2="70" stroke="#FFF" stroke-width="2"/><rect x="32" y="38" width="20" height="12" rx="2" fill="#FEEBC8" stroke="#DD6B20" stroke-width="1.5"/><rect x="108" y="38" width="20" height="12" rx="2" fill="#FEEBC8" stroke="#DD6B20" stroke-width="1.5"/><polygon points="40,8 54,13 40,18" fill="#E53E3E"/><line x1="40" y1="8" x2="40" y2="20" stroke="#744210" stroke-width="2"/><polygon points="120,8 134,13 120,18" fill="#38A169"/><line x1="120" y1="8" x2="120" y2="20" stroke="#744210" stroke-width="2"/></svg>`,
+        amusement_park: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#FFF1D0"/><rect y="68" width="160" height="20" fill="#9AE6B4"/><circle cx="62" cy="38" r="25" fill="none" stroke="#DD6B20" stroke-width="2.5"/><line x1="62" y1="13" x2="62" y2="63" stroke="#ED8936" stroke-width="1.5"/><line x1="37" y1="38" x2="87" y2="38" stroke="#ED8936" stroke-width="1.5"/><line x1="44" y1="20" x2="80" y2="56" stroke="#ED8936" stroke-width="1.5"/><line x1="80" y1="20" x2="44" y2="56" stroke="#ED8936" stroke-width="1.5"/><path d="M48 70L62 38L76 70" fill="none" stroke="#4A5568" stroke-width="3" stroke-linecap="round"/><circle cx="62" cy="13" r="4.5" fill="#E53E3E"/><circle cx="87" cy="38" r="4.5" fill="#3182CE"/><circle cx="37" cy="38" r="4.5" fill="#38A169"/><circle cx="62" cy="38" r="4.5" fill="#F6C844"/><polygon points="98,52 122,30 146,52" fill="#E53E3E" stroke="#9B2C2C" stroke-width="1.8"/><rect x="102" y="52" width="40" height="18" fill="#FFF5F5" stroke="#9B2C2C" stroke-width="1.8"/><rect x="116" y="56" width="12" height="14" fill="#9B2C2C"/></svg>`,
+        radio_tower: `<svg viewBox="0 0 160 88" class="card-art-svg" aria-hidden="true"><rect width="160" height="88" rx="8" fill="#FFF1D0"/><rect y="70" width="160" height="18" fill="#9AE6B4"/><path d="M62 24 Q52 16 62 8 M98 24 Q108 16 98 8" stroke="#ED8936" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M52 28 Q38 16 52 4 M108 28 Q122 16 108 4" stroke="#F6AD55" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M54 72 C68 52 74 34 78 10 H82 C86 34 92 52 106 72 Z" fill="#E53E3E" stroke="#9B2C2C" stroke-width="2"/><rect x="70" y="34" width="20" height="7" fill="#FFF"/><rect x="64" y="52" width="32" height="7" fill="#FFF"/><path d="M66 72 Q80 58 94 72 Z" fill="#FFF1D0"/><circle cx="80" cy="9" r="3.5" fill="#F6C844"/></svg>`
+      };
+      return arts[cardId] || arts.wheat_field;
+    }
+
+    const ESTABLISHMENTS = [
+      { id: 'wheat_field', name: '小麥田', color: 'blue', icon: 'wheat', rolls: [1], rollLabel: '1', cost: 1, supplyQty: 6, shortEffect: '任何人擲出：領 1 元', fullEffect: '任何人骰出這個數字時，你都可以從銀行獲得 1 元。', effectType: 'bank_flat', amount: 1 },
+      { id: 'ranch', name: '牧場', color: 'blue', icon: 'cow', rolls: [2], rollLabel: '2', cost: 1, supplyQty: 6, shortEffect: '任何人擲出：領 1 元', fullEffect: '任何人骰出這個數字時，你都可以從銀行獲得 1 元。', effectType: 'bank_flat', amount: 1 },
+      { id: 'bakery', name: '麵包店', color: 'green', icon: 'bread', rolls: [2, 3], rollLabel: '2-3', cost: 1, supplyQty: 6, shortEffect: '自己擲出：領 1 元', fullEffect: '當你自己骰出這個數字時，可以從銀行獲得 1 元。', effectType: 'bank_flat', amount: 1 },
+      { id: 'cafe', name: '咖啡館', color: 'red', icon: 'cup', rolls: [3], rollLabel: '3', cost: 2, supplyQty: 6, shortEffect: '別人擲出：向他收 1 元', fullEffect: '如果別人骰出這個數字，他必須給你 1 元。', effectType: 'steal_roller', amount: 1 },
+      { id: 'convenience_store', name: '便利商店', color: 'green', icon: 'bread', rolls: [4], rollLabel: '4', cost: 2, supplyQty: 6, shortEffect: '自己擲出：領 3 元', fullEffect: '當你自己骰出這個數字時，可以從銀行獲得 3 元。', effectType: 'bank_flat', amount: 3 },
+      { id: 'forest', name: '森林', color: 'blue', icon: 'gear', rolls: [5], rollLabel: '5', cost: 3, supplyQty: 6, shortEffect: '任何人擲出：領 1 元', fullEffect: '任何人骰出這個數字時，你都可以從銀行獲得 1 元。', effectType: 'bank_flat', amount: 1 },
+      { id: 'stadium', name: '體育館', color: 'purple', icon: 'major', rolls: [6], rollLabel: '6', cost: 6, supplyQty: 4, shortEffect: '自己擲出：每人給 2 元', fullEffect: '當你自己骰出這個數字時，每位玩家都必須給你 2 元。（同種重要建築限蓋一座）', effectType: 'steal_all', amount: 2 },
+      { id: 'tv_station', name: '電視台', color: 'purple', icon: 'major', rolls: [6], rollLabel: '6', cost: 7, supplyQty: 4, shortEffect: '自己擲出：任一人給 5 元', fullEffect: '當你自己骰出這個數字時，你可以指定任意一位玩家給你 5 元。（同種重要建築限蓋一座）', effectType: 'steal_target', amount: 5 },
+      { id: 'business_center', name: '商業中心', color: 'purple', icon: 'major', rolls: [6], rollLabel: '6', cost: 8, supplyQty: 4, shortEffect: '自己擲出：交換 1 棟建築', fullEffect: '當你自己骰出這個數字時，你可以與其他玩家交換一間非「重要／地標」的建築物。（同種重要建築限蓋一座）', effectType: 'swap_card', amount: 0 },
+      { id: 'cheese_factory', name: '起司工廠', color: 'green', icon: 'factory', rolls: [7], rollLabel: '7', cost: 5, supplyQty: 6, shortEffect: '自己擲出：每座牧場 +3 元', fullEffect: '當你自己骰出這個數字時，每擁有一張「乳牛」符號的建築（牧場），就可以從銀行獲得 3 元。', effectType: 'bank_per_icon', refIcon: 'cow', amount: 3 },
+      { id: 'furniture_factory', name: '家具工廠', color: 'green', icon: 'factory', rolls: [8], rollLabel: '8', cost: 3, supplyQty: 6, shortEffect: '自己擲出：每座資源 +3 元', fullEffect: '當你自己骰出這個數字時，每擁有一張「齒輪」符號的建築（森林、礦場），就可以從銀行獲得 3 元。', effectType: 'bank_per_icon', refIcon: 'gear', amount: 3 },
+      { id: 'mine', name: '礦場', color: 'blue', icon: 'gear', rolls: [9], rollLabel: '9', cost: 6, supplyQty: 6, shortEffect: '任何人擲出：領 5 元', fullEffect: '任何人骰出這個數字時，你都可以從銀行獲得 5 元。', effectType: 'bank_flat', amount: 5 },
+      { id: 'family_restaurant', name: '家庭餐廳', color: 'red', icon: 'cup', rolls: [9, 10], rollLabel: '9-10', cost: 3, supplyQty: 6, shortEffect: '別人擲出：向他收 2 元', fullEffect: '如果別人骰出這個數字，他必須給你 2 元。', effectType: 'steal_roller', amount: 2 },
+      { id: 'apple_orchard', name: '蘋果園', color: 'blue', icon: 'wheat', rolls: [10], rollLabel: '10', cost: 3, supplyQty: 6, shortEffect: '任何人擲出：領 3 元', fullEffect: '任何人骰出這個數字時，你都可以從銀行獲得 3 元。', effectType: 'bank_flat', amount: 3 },
+      { id: 'fruit_market', name: '蔬果市場', color: 'green', icon: 'fruit', rolls: [11, 12], rollLabel: '11-12', cost: 2, supplyQty: 6, shortEffect: '自己擲出：每座農作 +2 元', fullEffect: '當你自己骰出這個數字時，每擁有一張「麥穗」符號的卡牌（小麥田、蘋果園），就可以從銀行獲得 2 元。', effectType: 'bank_per_icon', refIcon: 'wheat', amount: 2 }
+    ];
+
+    const ESTABLISHMENT_MAP = Object.fromEntries(ESTABLISHMENTS.map((c) => [c.id, c]));
+
+    const LANDMARKS = [
+      { id: 'train_station', name: '火車站', color: 'landmark', icon: 'major', cost: 4, shortEffect: '可自由選擇擲 1 或 2 顆骰子', fullEffect: '你可以自由選擇使用 1 或 2 顆骰子。' },
+      { id: 'shopping_mall', name: '購物中心', color: 'landmark', icon: 'major', cost: 10, shortEffect: '你的每間 ☕ 與 🍞 收入 +1 元', fullEffect: '你的每間「餐飲 ☕」和「商店 🍞」類型的建築獲得收入時，都可以額外再多得到 1 元。' },
+      { id: 'amusement_park', name: '主題樂園', color: 'landmark', icon: 'major', cost: 16, shortEffect: '擲出雙骰同點，結束後再一回合', fullEffect: '如果你骰出兩個相同的數字，在這個回合結束後，可以立刻再進行一個回合。' },
+      { id: 'radio_tower', name: '廣播電台', color: 'landmark', icon: 'major', cost: 22, shortEffect: '每回合有 1 次重擲骰子機會', fullEffect: '每回合有一次機會，你可以選擇重新擲骰。' }
+    ];
+
+    const LANDMARK_MAP = Object.fromEntries(LANDMARKS.map((lm) => [lm.id, lm]));
+
+    function getRollOddsText(rolls) {
+      let ways1 = 0, ways2 = 0;
+      for (let d1 = 1; d1 <= 6; d1++) {
+        if (rolls.includes(d1)) ways1++;
+        for (let d2 = 1; d2 <= 6; d2++) {
+          if (rolls.includes(d1 + d2)) ways2++;
+        }
+      }
+      const pct1 = Math.round((ways1 / 6) * 100);
+      const pct2 = Math.round((ways2 / 36) * 100);
+      return ways1 > 0 ? `1顆骰 ${pct1}% ｜ 2顆骰 ${pct2}%` : `需擲 2 顆骰（機率 ${pct2}%）`;
+    }
+
+    class SoundManager {
+      constructor() { this.enabled = true; this.ctx = null; }
+      init() {
+        if (!this.ctx && typeof window !== 'undefined') {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      }
+      toggle() { this.enabled = !this.enabled; return this.enabled; }
+      playTone(freq, duration = 0.1, type = 'triangle', volume = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+      dice() { [220, 310, 260, 390, 460].forEach((f, idx) => this.playTone(f, 0.045, 'square', 0.05, idx * 0.055)); }
+      coin() { this.playTone(988, 0.08, 'sine', 0.14, 0); this.playTone(1318.5, 0.18, 'sine', 0.14, 0.07); }
+      steal() { this.playTone(587, 0.09, 'triangle', 0.14, 0); this.playTone(784, 0.15, 'triangle', 0.14, 0.08); }
+      build() { this.playTone(440, 0.08, 'triangle', 0.15, 0); this.playTone(554.37, 0.09, 'triangle', 0.15, 0.07); this.playTone(659.25, 0.16, 'triangle', 0.16, 0.14); }
+      landmark() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 0.18, 'triangle', 0.17, i * 0.09)); }
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.5, 0.64];
+        notes.forEach((f, i) => this.playTone(f, i === 5 ? 0.42 : 0.14, 'triangle', 0.19, times[i]));
+      }
+    }
+    const sfx = new SoundManager();
+    const MAYOR_PALETTE = [
+      { color: '#D9534F', light: '#FDECEC', defaultName: '市長 1' },
+      { color: '#2B7BB9', light: '#EBF5FC', defaultName: '市長 2' },
+      { color: '#2F8F5B', light: '#EAF7F0', defaultName: '市長 3' },
+      { color: '#D9822B', light: '#FEF4E8', defaultName: '市長 4' }
+    ];
+
+    function getCounterClockwiseOpponents(activeIndex, playerCount) {
+      const result = [];
+      for (let step = 1; step < playerCount; step++) {
+        result.push((activeIndex - step + playerCount) % playerCount);
+      }
+      return result;
+    }
+
+    function countPlayerIcon(player, iconId) {
+      let total = 0;
+      for (const [cardId, qty] of Object.entries(player.establishments)) {
+        if (qty > 0 && ESTABLISHMENT_MAP[cardId]?.icon === iconId) total += qty;
+      }
+      return total;
+    }
+
+    function countBuiltLandmarks(player) {
+      return Object.values(player.landmarks).filter(Boolean).length;
+    }
+
+    function countTotalEstablishments(player) {
+      return Object.values(player.establishments).reduce((sum, n) => sum + n, 0);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function replenishVariantMarket(state) {
+      if (state.marketMode !== 'variant10') return;
+      for (const [cardId, qty] of Object.entries(state.market)) {
+        if (qty > 0 && ESTABLISHMENT_MAP[cardId]?.color === 'purple') {
+          const everyoneOwns = state.players.every((p) => (p.establishments[cardId] || 0) >= 1);
+          if (everyoneOwns) delete state.market[cardId];
+        }
+      }
+      const countUnique = () => Object.values(state.market).filter((qty) => qty > 0).length;
+      while (countUnique() < 10 && state.deck.length > 0) {
+        const drawn = state.deck.pop();
+        if (ESTABLISHMENT_MAP[drawn]?.color === 'purple') {
+          const everyoneOwns = state.players.every((p) => (p.establishments[drawn] || 0) >= 1);
+          if (everyoneOwns) continue;
+        }
+        state.market[drawn] = (state.market[drawn] || 0) + 1;
+      }
+    }
+
+    function createGame(config) {
+      const playerConfigs = config.players || [{ name: '市長 1', isAI: false }, { name: '市長 2', isAI: false }];
+      const marketMode = config.marketMode || 'standard';
+      const players = playerConfigs.map((cfg, idx) => {
+        const establishments = {};
+        ESTABLISHMENTS.forEach((c) => { establishments[c.id] = 0; });
+        establishments.wheat_field = 1;
+        establishments.bakery = 1;
+        return {
+          id: idx,
+          name: (cfg.name || MAYOR_PALETTE[idx].defaultName).trim() || MAYOR_PALETTE[idx].defaultName,
+          color: MAYOR_PALETTE[idx].color,
+          lightColor: MAYOR_PALETTE[idx].light,
+          isAI: Boolean(cfg.isAI),
+          coins: 3,
+          establishments,
+          landmarks: { train_station: false, shopping_mall: false, amusement_park: false, radio_tower: false }
+        };
+      });
+
+      const market = {};
+      let deck = [];
+      if (marketMode === 'standard') {
+        ESTABLISHMENTS.forEach((c) => { market[c.id] = c.supplyQty; });
+      } else {
+        const rawDeck = [];
+        ESTABLISHMENTS.forEach((c) => {
+          const qty = c.color === 'purple' ? players.length : c.supplyQty;
+          for (let i = 0; i < qty; i++) rawDeck.push(c.id);
+        });
+        deck = shuffleArray(rawDeck);
+      }
+
+      const startIdx = typeof config.startingPlayerIndex === 'number' ? config.startingPlayerIndex % players.length : 0;
+      const state = {
+        players,
+        marketMode,
+        market,
+        deck,
+        activePlayerIndex: startIdx,
+        turnNumber: 1,
+        phase: 'ROLL',
+        lastRoll: null,
+        extraTurnPending: false,
+        pendingPurpleQueue: [],
+        turnEvents: [],
+        coinDeltas: players.map(() => 0),
+        winnerIndex: null,
+        logs: [{ turn: 1, playerIndex: startIdx, type: 'system', text: `歡迎來到骰子街！由【${players[startIdx].name}】開始第 1 回合。` }]
+      };
+      if (marketMode === 'variant10') replenishVariantMarket(state);
+      return state;
+    }
+
+    function addLog(state, type, text, playerIndex = state.activePlayerIndex) {
+      state.logs.push({ turn: state.turnNumber, playerIndex, type, text });
+    }
+
+    function rollSingleDie() {
+      return Math.floor(Math.random() * 6) + 1;
+    }
+
+    function rollDice(state, diceCount = 1) {
+      if (state.phase !== 'ROLL') return state;
+      const activePlayer = state.players[state.activePlayerIndex];
+      const actualCount = diceCount === 2 && activePlayer.landmarks.train_station ? 2 : 1;
+      const dice = Array.from({ length: actualCount }, () => rollSingleDie());
+      const total = dice.reduce((a, b) => a + b, 0);
+      const isDoubles = dice.length === 2 && dice[0] === dice[1];
+
+      state.lastRoll = { dice, total, isDoubles, rerolled: false };
+      state.turnEvents = [];
+      state.coinDeltas = state.players.map(() => 0);
+
+      const diceStr = dice.length === 2 ? `${dice[0]} + ${dice[1]} = ${total}` : `${total}`;
+      addLog(state, 'roll', `🎲 【${activePlayer.name}】擲出了 ${diceStr} 點${isDoubles ? '（雙骰同點！）' : ''}。`);
+
+      if (activePlayer.landmarks.radio_tower) {
+        state.phase = 'REROLL_DECISION';
+        return state;
+      }
+      return resolveAcceptedRoll(state);
+    }
+
+    function acceptRoll(state) {
+      if (state.phase !== 'REROLL_DECISION') return state;
+      const activePlayer = state.players[state.activePlayerIndex];
+      addLog(state, 'roll', `📡 【${activePlayer.name}】保留了 ${state.lastRoll.total} 點。`);
+      return resolveAcceptedRoll(state);
+    }
+
+    function rerollDice(state, diceCount = null) {
+      if (state.phase !== 'REROLL_DECISION') return state;
+      const activePlayer = state.players[state.activePlayerIndex];
+      const requestedCount = diceCount ?? state.lastRoll.dice.length;
+      const actualCount = requestedCount === 2 && activePlayer.landmarks.train_station ? 2 : 1;
+      const dice = Array.from({ length: actualCount }, () => rollSingleDie());
+      const total = dice.reduce((a, b) => a + b, 0);
+      const isDoubles = dice.length === 2 && dice[0] === dice[1];
+
+      state.lastRoll = { dice, total, isDoubles, rerolled: true };
+      const diceStr = dice.length === 2 ? `${dice[0]} + ${dice[1]} = ${total}` : `${total}`;
+      addLog(state, 'roll', `📡 【${activePlayer.name}】發動廣播電台重新擲骰 → 擲出了 ${diceStr} 點${isDoubles ? '（雙骰同點！）' : ''}！`);
+      return resolveAcceptedRoll(state);
+    }
+
+    function hasNonMajorEstablishment(player) {
+      return ESTABLISHMENTS.some((c) => c.color !== 'purple' && (player.establishments[c.id] || 0) > 0);
+    }
+
+    function resolveAcceptedRoll(state) {
+      const activeIdx = state.activePlayerIndex;
+      const activePlayer = state.players[activeIdx];
+      const numPlayers = state.players.length;
+      const { total, isDoubles } = state.lastRoll;
+
+      state.turnEvents = [];
+      state.coinDeltas = state.players.map(() => 0);
+      state.pendingPurpleQueue = [];
+
+      state.extraTurnPending = Boolean(isDoubles && activePlayer.landmarks.amusement_park);
+      if (state.extraTurnPending) {
+        state.turnEvents.push({ color: 'landmark', text: `🎡 主題樂園發動！雙骰同點，本回合結束後可再進行一回合！` });
+        addLog(state, 'landmark', `🎡 【${activePlayer.name}】觸發主題樂園，獲得額外一回合！`);
+      }
+
+      const ccwOpponents = getCounterClockwiseOpponents(activeIdx, numPlayers);
+      for (const oppIdx of ccwOpponents) {
+        const opp = state.players[oppIdx];
+        for (const card of ESTABLISHMENTS) {
+          if (card.color !== 'red' || !card.rolls.includes(total)) continue;
+          const qty = opp.establishments[card.id] || 0;
+          if (qty <= 0) continue;
+          const mallBonus = opp.landmarks.shopping_mall && (card.icon === 'cup' || card.icon === 'bread') ? 1 : 0;
+          const owed = (card.amount + mallBonus) * qty;
+          const paid = Math.min(activePlayer.coins, owed);
+          activePlayer.coins -= paid;
+          opp.coins += paid;
+          state.coinDeltas[activeIdx] -= paid;
+          state.coinDeltas[oppIdx] += paid;
+
+          let note = '';
+          if (paid === 0) note = '（身無分文，免付）';
+          else if (paid < owed) note = `（現金不足，僅付 ${paid} 元）`;
+          else if (mallBonus > 0) note = '（含購物中心加成）';
+
+          const msg = `${opp.name} 的【${card.name} ×${qty}】：向 ${activePlayer.name} 收取 ${paid} 元${note}`;
+          state.turnEvents.push({ color: 'red', cardId: card.id, fromPlayer: activeIdx, toPlayer: oppIdx, amount: paid, text: msg });
+          addLog(state, 'red', `☕ ${msg}`);
+        }
+      }
+
+      for (const card of ESTABLISHMENTS) {
+        if (card.color !== 'green' || !card.rolls.includes(total)) continue;
+        const qty = activePlayer.establishments[card.id] || 0;
+        if (qty <= 0) continue;
+        let gain = 0, detail = '';
+        if (card.effectType === 'bank_flat') {
+          const mallBonus = activePlayer.landmarks.shopping_mall && (card.icon === 'cup' || card.icon === 'bread') ? 1 : 0;
+          gain = (card.amount + mallBonus) * qty;
+          if (mallBonus > 0) detail = '（含購物中心加成）';
+        } else if (card.effectType === 'bank_per_icon') {
+          const refCount = countPlayerIcon(activePlayer, card.refIcon);
+          gain = card.amount * refCount * qty;
+          detail = refCount > 0 ? `（依 ${refCount} 座對應產業計算）` : '（目前無對應產業，獲得 0 元）';
+        }
+        activePlayer.coins += gain;
+        state.coinDeltas[activeIdx] += gain;
+        const msg = `${activePlayer.name} 的【${card.name} ×${qty}】：從銀行獲得 ${gain} 元${detail}`;
+        state.turnEvents.push({ color: 'green', cardId: card.id, toPlayer: activeIdx, amount: gain, text: msg });
+        addLog(state, 'green', `🏪 ${msg}`);
+      }
+
+      for (let offset = 0; offset < numPlayers; offset++) {
+        const pIdx = (activeIdx + offset) % numPlayers;
+        const p = state.players[pIdx];
+        for (const card of ESTABLISHMENTS) {
+          if (card.color !== 'blue' || !card.rolls.includes(total)) continue;
+          const qty = p.establishments[card.id] || 0;
+          if (qty <= 0) continue;
+          const gain = card.amount * qty;
+          p.coins += gain;
+          state.coinDeltas[pIdx] += gain;
+          const msg = `${p.name} 的【${card.name} ×${qty}】：從銀行獲得 ${gain} 元`;
+          state.turnEvents.push({ color: 'blue', cardId: card.id, toPlayer: pIdx, amount: gain, text: msg });
+          addLog(state, 'blue', `🌾 ${msg}`);
+        }
+      }
+
+      for (const card of ESTABLISHMENTS) {
+        if (card.color !== 'purple' || !card.rolls.includes(total)) continue;
+        const qty = activePlayer.establishments[card.id] || 0;
+        if (qty <= 0) continue;
+
+        if (card.id === 'stadium') {
+          let totalTaken = 0;
+          const details = [];
+          for (const oppIdx of ccwOpponents) {
+            const opp = state.players[oppIdx];
+            const paid = Math.min(2, opp.coins);
+            opp.coins -= paid;
+            activePlayer.coins += paid;
+            state.coinDeltas[oppIdx] -= paid;
+            state.coinDeltas[activeIdx] += paid;
+            totalTaken += paid;
+            details.push(`${opp.name} ${paid}元`);
+          }
+          const msg = `${activePlayer.name} 的【體育館】：向所有對手共收取 ${totalTaken} 元（${details.join('、')}）`;
+          state.turnEvents.push({ color: 'purple', cardId: 'stadium', toPlayer: activeIdx, amount: totalTaken, text: msg });
+          addLog(state, 'purple', `🏟️ ${msg}`);
+        } else if (card.id === 'tv_station') {
+          const anyOpponentHasCoins = state.players.some((p, idx) => idx !== activeIdx && p.coins > 0);
+          if (!anyOpponentHasCoins) {
+            const msg = `${activePlayer.name} 的【電視台】發動，但其他玩家皆無金幣（獲得 0 元）`;
+            state.turnEvents.push({ color: 'purple', cardId: 'tv_station', toPlayer: activeIdx, amount: 0, text: msg });
+            addLog(state, 'purple', `📺 ${msg}`);
+          } else {
+            state.pendingPurpleQueue.push('tv_station');
+          }
+        } else if (card.id === 'business_center') {
+          const activeHasSwappable = hasNonMajorEstablishment(activePlayer);
+          const oppHasSwappable = state.players.some((p, idx) => idx !== activeIdx && hasNonMajorEstablishment(p));
+          if (activeHasSwappable && oppHasSwappable) state.pendingPurpleQueue.push('business_center');
+        }
+      }
+
+      return advancePurpleOrBuild(state);
+    }
+
+    function advancePurpleOrBuild(state) {
+      if (state.pendingPurpleQueue.length > 0) {
+        const nextPurple = state.pendingPurpleQueue.shift();
+        if (nextPurple === 'tv_station') { state.phase = 'PURPLE_TV'; return state; }
+        if (nextPurple === 'business_center') { state.phase = 'PURPLE_SWAP'; return state; }
+      }
+      state.phase = 'BUILD';
+      return state;
+    }
+
+    function resolveTVStation(state, targetPlayerIndex) {
+      const activeIdx = state.activePlayerIndex;
+      const activePlayer = state.players[activeIdx];
+      const target = state.players[targetPlayerIndex];
+      const paid = Math.min(5, target.coins);
+      target.coins -= paid;
+      activePlayer.coins += paid;
+      state.coinDeltas[targetPlayerIndex] -= paid;
+      state.coinDeltas[activeIdx] += paid;
+      const msg = `${activePlayer.name} 的【電視台】：向 ${target.name} 收取了 ${paid} 元`;
+      state.turnEvents.push({ color: 'purple', cardId: 'tv_station', fromPlayer: targetPlayerIndex, toPlayer: activeIdx, amount: paid, text: msg });
+      addLog(state, 'purple', `📺 ${msg}`);
+      return advancePurpleOrBuild(state);
+    }
+
+    function resolveBusinessCenter(state, ownCardId, targetPlayerIndex, theirCardId) {
+      const activeIdx = state.activePlayerIndex;
+      const activePlayer = state.players[activeIdx];
+      const target = state.players[targetPlayerIndex];
+      const ownCard = ESTABLISHMENT_MAP[ownCardId];
+      const theirCard = ESTABLISHMENT_MAP[theirCardId];
+      activePlayer.establishments[ownCardId] -= 1;
+      target.establishments[ownCardId] = (target.establishments[ownCardId] || 0) + 1;
+      target.establishments[theirCardId] -= 1;
+      activePlayer.establishments[theirCardId] = (activePlayer.establishments[theirCardId] || 0) + 1;
+      const msg = `${activePlayer.name} 的【商業中心】：以【${ownCard.name}】換取了 ${target.name} 的【${theirCard.name}】！`;
+      state.turnEvents.push({ color: 'purple', cardId: 'business_center', fromPlayer: targetPlayerIndex, toPlayer: activeIdx, amount: 0, text: msg });
+      addLog(state, 'purple', `🏢 ${msg}`);
+      return advancePurpleOrBuild(state);
+    }
+
+    function skipBusinessCenter(state) {
+      const activePlayer = state.players[state.activePlayerIndex];
+      const msg = `${activePlayer.name} 選擇不發動【商業中心】交換。`;
+      state.turnEvents.push({ color: 'purple', cardId: 'business_center', amount: 0, text: msg });
+      addLog(state, 'purple', `🏢 ${msg}`);
+      return advancePurpleOrBuild(state);
+    }
+
+    function canBuyEstablishment(state, cardId) {
+      if (state.phase !== 'BUILD') return { ok: false, reason: '尚未進入建設階段' };
+      const card = ESTABLISHMENT_MAP[cardId];
+      if (!card) return { ok: false, reason: '找不到此建築' };
+      if ((state.market[cardId] || 0) <= 0) return { ok: false, reason: '市場已售罄' };
+      const player = state.players[state.activePlayerIndex];
+      if (card.color === 'purple' && (player.establishments[cardId] || 0) >= 1) return { ok: false, reason: '同名重要建築每人限蓋 1 座' };
+      if (player.coins < card.cost) return { ok: false, reason: `金幣不足（需 ${card.cost} 元）` };
+      return { ok: true, reason: '' };
+    }
+
+    function canBuildLandmark(state, landmarkId) {
+      if (state.phase !== 'BUILD') return { ok: false, reason: '尚未進入建設階段' };
+      const lm = LANDMARK_MAP[landmarkId];
+      if (!lm) return { ok: false, reason: '找不到此地標' };
+      const player = state.players[state.activePlayerIndex];
+      if (player.landmarks[landmarkId]) return { ok: false, reason: '此地標已完工' };
+      if (player.coins < lm.cost) return { ok: false, reason: `金幣不足（需 ${lm.cost} 元）` };
+      return { ok: true, reason: '' };
+    }
+
+    function buyEstablishment(state, cardId) {
+      const card = ESTABLISHMENT_MAP[cardId];
+      const player = state.players[state.activePlayerIndex];
+      player.coins -= card.cost;
+      state.market[cardId] -= 1;
+      if (state.marketMode === 'variant10' && state.market[cardId] <= 0) delete state.market[cardId];
+      player.establishments[cardId] = (player.establishments[cardId] || 0) + 1;
+      addLog(state, 'build', `🔨 【${player.name}】花費 ${card.cost} 元建造了【${card.name}】。`);
+      if (state.marketMode === 'variant10') replenishVariantMarket(state);
+      return finishTurn(state);
+    }
+
+    function buildLandmark(state, landmarkId) {
+      const lm = LANDMARK_MAP[landmarkId];
+      const player = state.players[state.activePlayerIndex];
+      player.coins -= lm.cost;
+      player.landmarks[landmarkId] = true;
+      addLog(state, 'landmark', `🌟 【${player.name}】花費 ${lm.cost} 元完成了地標【${lm.name}】！`);
+      if (countBuiltLandmarks(player) >= LANDMARKS.length) {
+        state.phase = 'GAME_OVER';
+        state.winnerIndex = state.activePlayerIndex;
+        state.extraTurnPending = false;
+        addLog(state, 'win', `🏆 恭喜【${player.name}】率先完成全部四座地標，贏得骰子街勝利！`);
+        return state;
+      }
+      if (state.marketMode === 'variant10') replenishVariantMarket(state);
+      return finishTurn(state);
+    }
+
+    function endTurnWithoutBuild(state) {
+      const player = state.players[state.activePlayerIndex];
+      addLog(state, 'pass', `⏭️ 【${player.name}】本回合不建設（持有 ${player.coins} 元）。`);
+      return finishTurn(state);
+    }
+
+    function finishTurn(state) {
+      if (state.extraTurnPending) {
+        state.extraTurnPending = false;
+        state.turnNumber += 1;
+        state.phase = 'ROLL';
+        state.lastRoll = null;
+        const player = state.players[state.activePlayerIndex];
+        addLog(state, 'system', `🎡 主題樂園額外回合！繼續由【${player.name}】進行第 ${state.turnNumber} 回合。`);
+        return state;
+      }
+      state.activePlayerIndex = (state.activePlayerIndex + 1) % state.players.length;
+      state.turnNumber += 1;
+      state.phase = 'ROLL';
+      state.lastRoll = null;
+      const nextPlayer = state.players[state.activePlayerIndex];
+      addLog(state, 'system', `👉 第 ${state.turnNumber} 回合：輪到【${nextPlayer.name}】。`);
+      return state;
+    }
+
+    function simulateRollNetValue(state, rollerIdx, rollTotal) {
+      const roller = state.players[rollerIdx];
+      let rollerCoins = roller.coins, myGain = 0, oppGain = 0;
+      for (const oppIdx of getCounterClockwiseOpponents(rollerIdx, state.players.length)) {
+        const opp = state.players[oppIdx];
+        for (const card of ESTABLISHMENTS) {
+          if (card.color !== 'red' || !card.rolls.includes(rollTotal)) continue;
+          const qty = opp.establishments[card.id] || 0;
+          if (!qty) continue;
+          const bonus = opp.landmarks.shopping_mall ? 1 : 0;
+          const paid = Math.min(rollerCoins, (card.amount + bonus) * qty);
+          rollerCoins -= paid; myGain -= paid; oppGain += paid;
+        }
+      }
+      for (const card of ESTABLISHMENTS) {
+        if (card.color !== 'green' || !card.rolls.includes(rollTotal)) continue;
+        const qty = roller.establishments[card.id] || 0;
+        if (!qty) continue;
+        if (card.effectType === 'bank_flat') {
+          const bonus = roller.landmarks.shopping_mall && card.icon === 'bread' ? 1 : 0;
+          myGain += (card.amount + bonus) * qty;
+        } else if (card.effectType === 'bank_per_icon') {
+          myGain += card.amount * countPlayerIcon(roller, card.refIcon) * qty;
+        }
+      }
+      state.players.forEach((p, idx) => {
+        for (const card of ESTABLISHMENTS) {
+          if (card.color !== 'blue' || !card.rolls.includes(rollTotal)) continue;
+          const qty = p.establishments[card.id] || 0;
+          if (!qty) continue;
+          if (idx === rollerIdx) myGain += card.amount * qty;
+          else oppGain += card.amount * qty;
+        }
+      });
+      if (rollTotal === 6) {
+        if (roller.establishments.stadium > 0) state.players.forEach((p, idx) => { if (idx !== rollerIdx) myGain += Math.min(2, p.coins); });
+        if (roller.establishments.tv_station > 0) myGain += Math.max(0, ...state.players.filter((_, idx) => idx !== rollerIdx).map((p) => Math.min(5, p.coins)));
+        if (roller.establishments.business_center > 0) myGain += 3;
+      }
+      return myGain - oppGain * 0.22;
+    }
+
+    function computeAIDecision(state) {
+      const idx = state.activePlayerIndex;
+      const ai = state.players[idx];
+      if (state.phase === 'ROLL') {
+        if (!ai.landmarks.train_station) return { action: 'roll', diceCount: 1 };
+        let ev1 = 0, ev2 = 0;
+        for (let d = 1; d <= 6; d++) ev1 += simulateRollNetValue(state, idx, d) / 6;
+        for (let d1 = 1; d1 <= 6; d1++) {
+          for (let d2 = 1; d2 <= 6; d2++) {
+            const db = d1 === d2 && ai.landmarks.amusement_park ? 2.5 : 0;
+            ev2 += (simulateRollNetValue(state, idx, d1 + d2) + db) / 36;
+          }
+        }
+        return { action: 'roll', diceCount: ev2 >= ev1 - 0.15 ? 2 : 1 };
+      }
+      if (state.phase === 'REROLL_DECISION') {
+        const currentScore = simulateRollNetValue(state, idx, state.lastRoll.total) + (state.lastRoll.isDoubles && ai.landmarks.amusement_park ? 3 : 0);
+        let bestEv = 0, bestCount = 1;
+        for (let d = 1; d <= 6; d++) bestEv += simulateRollNetValue(state, idx, d) / 6;
+        if (ai.landmarks.train_station) {
+          let ev2 = 0;
+          for (let d1 = 1; d1 <= 6; d1++) {
+            for (let d2 = 1; d2 <= 6; d2++) {
+              const db = d1 === d2 && ai.landmarks.amusement_park ? 2.5 : 0;
+              ev2 += (simulateRollNetValue(state, idx, d1 + d2) + db) / 36;
+            }
+          }
+          if (ev2 > bestEv) { bestEv = ev2; bestCount = 2; }
+        }
+        return currentScore + 0.35 < bestEv ? { action: 'reroll', diceCount: bestCount } : { action: 'acceptRoll' };
+      }
+      if (state.phase === 'PURPLE_TV') {
+        let bestOpp = -1, bestScore = -1;
+        state.players.forEach((p, pIdx) => {
+          if (pIdx === idx) return;
+          const score = Math.min(5, p.coins) * 10 + countBuiltLandmarks(p) * 2;
+          if (score > bestScore) { bestScore = score; bestOpp = pIdx; }
+        });
+        return { action: 'tv', targetPlayerIndex: bestOpp };
+      }
+      if (state.phase === 'PURPLE_SWAP') {
+        const cardValue = (id) => {
+          const c = ESTABLISHMENT_MAP[id];
+          return !c || c.color === 'purple' ? 999 : c.cost * 1.4 + (c.id === 'mine' ? 3 : 0);
+        };
+        let worstOwn = null, worstVal = 999;
+        Object.entries(ai.establishments).forEach(([id, q]) => {
+          if (q > 0 && ESTABLISHMENT_MAP[id].color !== 'purple') {
+            const v = cardValue(id);
+            if (v < worstVal) { worstVal = v; worstOwn = id; }
+          }
+        });
+        let bestTargetIdx = -1, bestTheirId = null, bestTheirVal = worstVal + 0.5;
+        state.players.forEach((p, pIdx) => {
+          if (pIdx === idx) return;
+          Object.entries(p.establishments).forEach(([id, q]) => {
+            if (q > 0 && ESTABLISHMENT_MAP[id].color !== 'purple') {
+              const v = cardValue(id);
+              if (v > bestTheirVal) { bestTheirVal = v; bestTheirId = id; bestTargetIdx = pIdx; }
+            }
+          });
+        });
+        return worstOwn && bestTheirId && bestTargetIdx >= 0
+          ? { action: 'swap', ownCardId: worstOwn, targetPlayerIndex: bestTargetIdx, theirCardId: bestTheirId }
+          : { action: 'skipSwap' };
+      }
+      if (state.phase === 'BUILD') {
+        const builtCount = countBuiltLandmarks(ai);
+        if (builtCount === 3) {
+          for (const lm of LANDMARKS) if (canBuildLandmark(state, lm.id).ok) return { action: 'buildLandmark', landmarkId: lm.id };
+        }
+        if (canBuildLandmark(state, 'radio_tower').ok) return { action: 'buildLandmark', landmarkId: 'radio_tower' };
+        if (canBuildLandmark(state, 'amusement_park').ok) return { action: 'buildLandmark', landmarkId: 'amusement_park' };
+        const breadCupCount = countPlayerIcon(ai, 'bread') + countPlayerIcon(ai, 'cup');
+        if (canBuildLandmark(state, 'shopping_mall').ok && breadCupCount >= 2) return { action: 'buildLandmark', landmarkId: 'shopping_mall' };
+        if (canBuildLandmark(state, 'train_station').ok && countTotalEstablishments(ai) >= 5) return { action: 'buildLandmark', landmarkId: 'train_station' };
+        if (canBuildLandmark(state, 'shopping_mall').ok && ai.coins >= 12) return { action: 'buildLandmark', landmarkId: 'shopping_mall' };
+        if (canBuildLandmark(state, 'train_station').ok && ai.coins >= 8) return { action: 'buildLandmark', landmarkId: 'train_station' };
+
+        const unbuiltCosts = LANDMARKS.filter((l) => !ai.landmarks[l.id]).map((l) => l.cost);
+        if (builtCount >= 2 && ai.coins >= Math.min(...unbuiltCosts) - 4) return { action: 'pass' };
+
+        const candidates = ESTABLISHMENTS.filter((c) => canBuyEstablishment(state, c.id).ok);
+        if (!candidates.length) return { action: 'pass' };
+        let bestCard = null, bestScore = 0.5;
+        for (const c of candidates) {
+          if (c.rolls[0] >= 7 && !ai.landmarks.train_station) continue;
+          let s = 1;
+          if (c.id === 'convenience_store') s = 5.2 + (ai.landmarks.shopping_mall ? 1.5 : 0);
+          else if (c.id === 'bakery') s = 3.8 + (ai.landmarks.shopping_mall ? 1.5 : 0);
+          else if (c.id === 'ranch') s = 4.0;
+          else if (c.id === 'wheat_field') s = 3.9;
+          else if (c.id === 'forest') s = 4.3;
+          else if (c.id === 'cafe') s = 3.6;
+          else if (c.id === 'stadium') s = 6.5;
+          else if (c.id === 'tv_station') s = 6.2;
+          else if (c.id === 'cheese_factory') s = countPlayerIcon(ai, 'cow') * 3.1;
+          else if (c.id === 'furniture_factory') s = countPlayerIcon(ai, 'gear') * 3.1;
+          else if (c.id === 'mine') s = 5.8;
+          else if (c.id === 'apple_orchard') s = 4.6;
+          else if (c.id === 'family_restaurant') s = 4.1;
+          else if (c.id === 'fruit_market') s = countPlayerIcon(ai, 'wheat') * 2.3;
+          else if (c.id === 'business_center') s = 4.5;
+          s -= (ai.establishments[c.id] || 0) * 0.45;
+          if (s > bestScore) { bestScore = s; bestCard = c.id; }
+        }
+        return bestCard ? { action: 'buyEstablishment', cardId: bestCard } : { action: 'pass' };
+      }
+      return { action: 'pass' };
+    }
+
+    const STORAGE_KEY = 'machi_koro_saved_game_v1';
+    const uiState = {
+      setupPlayerCount: 3,
+      setupMarketMode: 'standard',
+      setupSeats: [
+        { name: '市長 1', isAI: false },
+        { name: '市長 2', isAI: false },
+        { name: '市長 3', isAI: false },
+        { name: '市長 4', isAI: false }
+      ],
+      game: null,
+      activeTab: 'city',
+      marketFilter: 'all',
+      isRollingAnim: false,
+      animDice: [1],
+      swapSelection: { ownCardId: null, targetPlayerIndex: null, theirCardId: null },
+      aiTimer: null
+    };
+
+    function escapeHTML(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function saveGameToStorage() {
+      try {
+        if (uiState.game && uiState.game.phase !== 'GAME_OVER') localStorage.setItem(STORAGE_KEY, JSON.stringify(uiState.game));
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+    }
+
+    function loadSavedGameFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && Array.isArray(parsed.players) && parsed.phase ? parsed : null;
+      } catch { return null; }
+    }
+
+    function renderDieHTML(val, isSecond = false, isRolling = false) {
+      const pipMap = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+      const activeCells = pipMap[val] || [4];
+      let cells = '';
+      for (let i = 0; i < 9; i++) {
+        cells += activeCells.includes(i) ? `<span class="${val === 1 ? 'pip pip-one' : 'pip'}"></span>` : `<span></span>`;
+      }
+      return `<div class="die-cube ${isSecond ? 'die-second' : ''} ${isRolling ? 'rolling' : ''}" aria-label="骰子 ${val} 點">${cells}</div>`;
+    }
+
+    function getDynamicEffectText(card, ownerPlayer) {
+      if (!ownerPlayer) return card.shortEffect;
+      const hasMall = ownerPlayer.landmarks.shopping_mall;
+      if (hasMall && (card.icon === 'bread' || card.icon === 'cup')) {
+        const boosted = card.amount + 1;
+        if (card.color === 'green') return `自己擲出：領 ${boosted} 元 (🛍️+1)`;
+        if (card.color === 'red') return `別人擲出：收 ${boosted} 元 (🛍️+1)`;
+      }
+      if (card.effectType === 'bank_per_icon') {
+        const cnt = countPlayerIcon(ownerPlayer, card.refIcon);
+        return `${card.shortEffect}（目前 +${cnt * card.amount} 元）`;
+      }
+      return card.shortEffect;
+    }
+
+    function renderEstablishmentCardHTML(card, opts = {}) {
+      const { ownerPlayer = null, ownedQty = null, marketQty = null, highlightAffordable = false, actionAttr = '' } = opts;
+      const soldOut = marketQty !== null && marketQty <= 0;
+      const effectCopy = getDynamicEffectText(card, ownerPlayer);
+      let rightPill = '';
+      if (ownedQty !== null) rightPill = `<span class="mk-qty-pill owned-stack">×${ownedQty}</span>`;
+      else if (marketQty !== null) {
+        if (soldOut) rightPill = `<span class="mk-qty-pill">售罄</span>`;
+        else if (highlightAffordable) rightPill = `<span class="mk-build-tag">可蓋・剩${marketQty}</span>`;
+        else rightPill = `<span class="mk-qty-pill">剩 ${marketQty}</span>`;
+      }
+      return `
+        <button type="button" class="mk-card color-${card.color} ${highlightAffordable ? 'can-afford-ring' : ''} ${soldOut ? 'is-sold-out' : ''}" ${actionAttr}>
+          <div class="mk-card-inner">
+            <div class="mk-card-banner">${card.rollLabel}</div>
+            <div class="mk-card-body">
+              <div class="mk-card-title-row">${getTypeIconSVG(card.icon, 21)}<span class="mk-card-name">${card.name}</span></div>
+              <div class="card-art-wrap">${getCardArtSVG(card.id)}</div>
+              <div class="mk-card-effect">${effectCopy}</div>
+              <div class="mk-card-footer">${getCoinSVG(card.cost, 30)}${rightPill}</div>
+            </div>
+          </div>
+        </button>`;
+    }
+
+    function renderLandmarkCardHTML(lm, isBuilt, highlightAffordable = false, actionAttr = '') {
+      const colorCls = isBuilt ? 'color-landmark-built' : 'color-landmark-unbuilt';
+      const bannerLabel = isBuilt ? '✨ 地標・已完工' : '🚧 地標・興建中';
+      const rightBadge = isBuilt
+        ? `<span class="mk-qty-pill" style="background:#FDE8BE;color:#6B3D06;border-color:#E58D24;">已啟用</span>`
+        : highlightAffordable ? `<span class="mk-build-tag">可完工！</span>` : `<span class="mk-qty-pill">未完工</span>`;
+      return `
+        <button type="button" class="mk-card ${colorCls} ${highlightAffordable ? 'can-afford-ring' : ''}" ${actionAttr}>
+          <div class="mk-card-inner">
+            <div class="mk-card-banner landmark-banner">${bannerLabel}</div>
+            <div class="mk-card-body">
+              <div class="mk-card-title-row">${getTypeIconSVG('major', 21)}<span class="mk-card-name">${lm.name}</span></div>
+              <div class="card-art-wrap">${getCardArtSVG(lm.id)}</div>
+              <div class="mk-card-effect">${lm.shortEffect}</div>
+              <div class="mk-card-footer">${getCoinSVG(lm.cost, 30)}${rightBadge}</div>
+            </div>
+          </div>
+        </button>`;
+    }
+
+    function renderSetupScreen() {
+      document.getElementById('setup-view').classList.remove('hidden');
+      document.getElementById('game-view').classList.add('hidden');
+      document.getElementById('bottom-bar').classList.add('hidden');
+      document.getElementById('btn-logs').classList.add('hidden');
+      document.getElementById('btn-new-game').classList.add('hidden');
+      document.getElementById('turn-counter-badge').textContent = 'MACHI KORO';
+
+      const saved = loadSavedGameFromStorage();
+      const resumeBtn = document.getElementById('btn-resume-saved');
+      if (saved) {
+        resumeBtn.classList.remove('hidden');
+        resumeBtn.textContent = `📂 繼續上一局（第 ${saved.turnNumber} 回合・${saved.players.length} 人局）`;
+      } else {
+        resumeBtn.classList.add('hidden');
+      }
+
+      document.querySelectorAll('#player-count-selector .count-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.count) === uiState.setupPlayerCount);
+      });
+      document.querySelectorAll('#market-mode-selector .mode-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === uiState.setupMarketMode);
+      });
+
+      const listEl = document.getElementById('player-inputs-list');
+      let rowsHTML = '';
+      for (let i = 0; i < uiState.setupPlayerCount; i++) {
+        const seat = uiState.setupSeats[i];
+        const palette = MAYOR_PALETTE[i];
+        rowsHTML += `
+          <div class="player-setup-row">
+            <span class="mayor-dot" style="background:${palette.color};">P${i + 1}</span>
+            <input type="text" class="mayor-name-input" data-seat-index="${i}" maxlength="10" value="${escapeHTML(seat.name)}" placeholder="市長 ${i + 1}" aria-label="玩家 ${i + 1} 名稱" />
+            <button type="button" class="seat-type-btn ${seat.isAI ? 'is-ai' : ''}" data-toggle-ai="${i}">${seat.isAI ? '🤖 電腦' : '👤 真人'}</button>
+          </div>`;
+      }
+      listEl.innerHTML = rowsHTML;
+      listEl.querySelectorAll('.mayor-name-input').forEach((input) => {
+        input.addEventListener('input', (e) => { uiState.setupSeats[Number(e.target.dataset.seatIndex)].name = e.target.value; });
+      });
+      listEl.querySelectorAll('[data-toggle-ai]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.toggleAi);
+          uiState.setupSeats[idx].isAI = !uiState.setupSeats[idx].isAI;
+          if (uiState.setupSeats[idx].isAI && uiState.setupSeats[idx].name === `市長 ${idx + 1}`) uiState.setupSeats[idx].name = `電腦 ${idx + 1}`;
+          else if (!uiState.setupSeats[idx].isAI && uiState.setupSeats[idx].name === `電腦 ${idx + 1}`) uiState.setupSeats[idx].name = `市長 ${idx + 1}`;
+          renderSetupScreen();
+        });
+      });
+    }
+
+    function renderGameScreen() {
+      const g = uiState.game;
+      if (!g) return;
+      document.getElementById('setup-view').classList.add('hidden');
+      document.getElementById('game-view').classList.remove('hidden');
+      document.getElementById('btn-logs').classList.remove('hidden');
+      document.getElementById('btn-new-game').classList.remove('hidden');
+      document.getElementById('turn-counter-badge').textContent = `第 ${g.turnNumber} 回合`;
+
+      renderScoreboard(g);
+      renderTurnStage(g);
+      renderTabsAndBoard(g);
+      renderBottomBar(g);
+      saveGameToStorage();
+      scheduleAIIfNeeded();
+    }
+
+    function renderScoreboard(g) {
+      const strip = document.getElementById('scoreboard-strip');
+      strip.className = `scoreboard-strip players-${g.players.length}`;
+      const lmIcons = [
+        { id: 'train_station', short: '站' },
+        { id: 'shopping_mall', short: '商' },
+        { id: 'amusement_park', short: '樂' },
+        { id: 'radio_tower', short: '塔' }
+      ];
+      strip.innerHTML = g.players.map((p, idx) => {
+        const isActive = idx === g.activePlayerIndex;
+        const delta = g.coinDeltas?.[idx] || 0;
+        const deltaHTML = !uiState.isRollingAnim && g.lastRoll && delta !== 0
+          ? `<span class="coin-delta-badge ${delta > 0 ? 'plus' : 'minus'}">${delta > 0 ? `+${delta}` : delta}</span>`
+          : '';
+        const pipsHTML = lmIcons.map((lm) => `<span class="lm-pip ${p.landmarks[lm.id] ? 'built' : ''}" title="${LANDMARK_MAP[lm.id].name}">${lm.short}</span>`).join('');
+        return `
+          <button type="button" class="mayor-score-card ${isActive ? 'is-active' : ''}" style="--mayor-color:${p.color};--mayor-light:${p.lightColor};" data-inspect-player="${idx}" aria-label="查看 ${escapeHTML(p.name)} 的城市">
+            ${deltaHTML}
+            <div class="mayor-score-top">
+              <div class="mayor-name-wrap">
+                <span class="mayor-badge-mini" style="background:${p.color};"></span>
+                <span class="mayor-score-name">${escapeHTML(p.name)}${p.isAI ? '🤖' : ''}</span>
+              </div>
+            </div>
+            <div class="mayor-score-bottom">
+              <span class="mayor-coin-readout">${getCoinSVG(1, 22)} ${p.coins}</span>
+              <div class="landmark-pips">${pipsHTML}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      strip.querySelectorAll('[data-inspect-player]').forEach((btn) => {
+        btn.addEventListener('click', () => openPlayerCityModal(Number(btn.dataset.inspectPlayer)));
+      });
+    }
+
+    function renderTurnStage(g) {
+      const stage = document.getElementById('turn-stage');
+      const activePlayer = g.players[g.activePlayerIndex];
+      const isAITurn = activePlayer.isAI && g.phase !== 'GAME_OVER';
+
+      let phaseText = '步驟 1：擲骰', phaseCls = 'phase-roll';
+      if (g.phase === 'REROLL_DECISION') { phaseText = '廣播電台：是否重擲？'; phaseCls = 'phase-action'; }
+      else if (g.phase === 'PURPLE_TV' || g.phase === 'PURPLE_SWAP') { phaseText = '步驟 2：重要建築發動'; phaseCls = 'phase-action'; }
+      else if (g.phase === 'BUILD') { phaseText = '步驟 3：建設（限蓋 1 座）'; phaseCls = 'phase-build'; }
+      else if (g.phase === 'GAME_OVER') { phaseText = '🏆 遊戲結束'; phaseCls = 'phase-action'; }
+
+      let bodyHTML = '';
+      if (uiState.isRollingAnim) {
+        const diceHTML = uiState.animDice.map((v, idx) => renderDieHTML(v, idx === 1, true)).join('');
+        bodyHTML = `<div class="dice-tray"><div class="dice-visual-row">${diceHTML}</div><div style="font-size:18px;font-weight:900;color:var(--ink-muted);">骰子滾動中…</div></div>`;
+      } else if (g.phase === 'ROLL') {
+        if (isAITurn) {
+          bodyHTML = `<div class="dice-tray"><div class="dice-visual-row">${renderDieHTML(1, false, false)}</div><div style="font-size:18px;font-weight:900;color:var(--mk-purple);">🤖 ${escapeHTML(activePlayer.name)} 正在準備擲骰…</div></div>`;
+        } else if (activePlayer.landmarks.train_station) {
+          bodyHTML = `
+            <div class="dice-tray">
+              <div style="font-size:16px;font-weight:800;color:var(--ink-muted);">🚉 已完工火車站！請選擇使用 1 顆或 2 顆骰子：</div>
+              <div class="roll-btn-group two-choices">
+                <button type="button" class="roll-action-btn" id="btn-roll-1">🎲 擲 1 顆</button>
+                <button type="button" class="roll-action-btn two-dice-btn" id="btn-roll-2">🎲🎲 擲 2 顆</button>
+              </div>
+            </div>`;
+        } else {
+          bodyHTML = `<div class="dice-tray"><button type="button" class="roll-action-btn" id="btn-roll-1">🎲 擲骰子（1 顆）</button></div>`;
+        }
+      } else {
+        const roll = g.lastRoll;
+        const diceHTML = roll ? roll.dice.map((v, idx) => renderDieHTML(v, idx === 1, false)).join('') : '';
+        const sumDetail = roll && roll.dice.length === 2 ? `合計 ${roll.total} 點` : `擲出 ${roll ? roll.total : ''} 點`;
+        const doublesBadge = roll && roll.isDoubles
+          ? `<span class="roll-doubles-tag">✨ 雙骰同點${activePlayer.landmarks.amusement_park ? '・主題樂園再一回合' : ''}</span>`
+          : '';
+
+        let controlHTML = '';
+        if (g.phase === 'REROLL_DECISION') {
+          if (isAITurn) {
+            controlHTML = `<div style="text-align:center;font-size:17px;font-weight:800;color:var(--mk-purple);margin-top:8px;">📡 ${escapeHTML(activePlayer.name)} 正在思考是否重擲…</div>`;
+          } else if (activePlayer.landmarks.train_station) {
+            controlHTML = `
+              <div style="font-size:16.5px;font-weight:900;color:#6B3D06;text-align:center;margin:6px 0 8px;">📡 廣播電台：要保留 ${roll.total} 點，還是重新擲骰？（限重擲 1 次）</div>
+              <div class="roll-btn-group" style="gap:8px;">
+                <button type="button" class="roll-action-btn keep-btn" id="btn-accept-roll">✅ 保留 ${roll.total} 點（結算收支）</button>
+                <div class="roll-btn-group two-choices">
+                  <button type="button" class="roll-action-btn" id="btn-reroll-1">🔄 重擲 1 顆</button>
+                  <button type="button" class="roll-action-btn two-dice-btn" id="btn-reroll-2">🔄 重擲 2 顆</button>
+                </div>
+              </div>`;
+          } else {
+            controlHTML = `
+              <div style="font-size:16.5px;font-weight:900;color:#6B3D06;text-align:center;margin:6px 0 8px;">📡 廣播電台：要保留 ${roll.total} 點，還是重新擲骰？</div>
+              <div class="roll-btn-group two-choices">
+                <button type="button" class="roll-action-btn keep-btn" id="btn-accept-roll">✅ 保留 ${roll.total} 點</button>
+                <button type="button" class="roll-action-btn two-dice-btn" id="btn-reroll-1">🔄 重新擲骰</button>
+              </div>`;
+          }
+        } else {
+          const eventsHTML = g.turnEvents.length > 0
+            ? g.turnEvents.map((ev) => `<div class="event-chip ev-${ev.color}">${escapeHTML(ev.text)}</div>`).join('')
+            : `<div class="event-chip ev-empty">本次點數（${roll?.total ?? '-'} 點）無人建築發動</div>`;
+          controlHTML = `<div class="turn-events-box">${eventsHTML}</div>`;
+
+          if (g.phase === 'PURPLE_TV' && !isAITurn) {
+            const oppBtns = g.players.map((p, idx) => {
+              if (idx === g.activePlayerIndex) return '';
+              const take = Math.min(5, p.coins);
+              return `<button type="button" class="tv-target-btn" data-tv-target="${idx}"><span><strong style="color:${p.color};">●</strong> ${escapeHTML(p.name)}（持有 ${p.coins} 元）</span><span style="color:var(--mk-purple);">收取 ${take} 元 →</span></button>`;
+            }).join('');
+            controlHTML += `<div class="purple-prompt-box"><h3 class="purple-prompt-title">📺 電視台發動！請指定一位玩家給你 5 元：</h3><div class="tv-target-list">${oppBtns}</div></div>`;
+          }
+          if (g.phase === 'PURPLE_SWAP' && !isAITurn) controlHTML += renderBusinessCenterPromptHTML(g);
+          if (g.phase === 'GAME_OVER') {
+            const winner = g.players[g.winnerIndex];
+            controlHTML += `<div style="margin-top:12px;text-align:center;"><button type="button" class="primary-cta-btn" id="btn-show-victory">🏆 查看【${escapeHTML(winner.name)}】勝利結算榜</button></div>`;
+          }
+        }
+        bodyHTML = `<div class="dice-tray"><div class="dice-visual-row">${diceHTML}<div class="roll-total-callout"><span class="roll-sum-badge">${sumDetail}</span>${doublesBadge}</div></div></div>${controlHTML}`;
+      }
+
+      stage.innerHTML = `
+        <div class="turn-stage-header">
+          <div class="turn-owner-title">
+            <span class="mayor-dot" style="background:${activePlayer.color};width:30px;height:30px;font-size:14px;">P${g.activePlayerIndex + 1}</span>
+            <span>${escapeHTML(activePlayer.name)} 的回合</span>
+          </div>
+          <span class="turn-phase-pill ${phaseCls}">${phaseText}</span>
+        </div>
+        ${bodyHTML}`;
+
+      document.getElementById('btn-roll-1')?.addEventListener('click', () => triggerAnimatedRoll(1));
+      document.getElementById('btn-roll-2')?.addEventListener('click', () => triggerAnimatedRoll(2));
+      document.getElementById('btn-accept-roll')?.addEventListener('click', () => {
+        acceptRoll(g); playPostIncomeSound(g); autoSwitchTabAfterIncome(g); renderGameScreen();
+      });
+      document.getElementById('btn-reroll-1')?.addEventListener('click', () => triggerAnimatedReroll(1));
+      document.getElementById('btn-reroll-2')?.addEventListener('click', () => triggerAnimatedReroll(2));
+      stage.querySelectorAll('[data-tv-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sfx.steal(); resolveTVStation(g, Number(btn.dataset.tvTarget)); autoSwitchTabAfterIncome(g); renderGameScreen();
+        });
+      });
+      bindBusinessCenterEvents(stage, g);
+      document.getElementById('btn-show-victory')?.addEventListener('click', openVictoryModal);
+    }
+
+    function renderBusinessCenterPromptHTML(g) {
+      const activeIdx = g.activePlayerIndex;
+      const activePlayer = g.players[activeIdx];
+      const sel = uiState.swapSelection;
+      const ownChips = ESTABLISHMENTS.filter((c) => c.color !== 'purple' && (activePlayer.establishments[c.id] || 0) > 0)
+        .map((c) => `<button type="button" class="swap-card-chip ${sel.ownCardId === c.id ? 'selected' : ''}" data-swap-own="${c.id}">[${c.rollLabel}] ${c.name} ×${activePlayer.establishments[c.id]}</button>`).join('');
+      const oppSections = g.players.map((p, pIdx) => {
+        if (pIdx === activeIdx) return '';
+        const chips = ESTABLISHMENTS.filter((c) => c.color !== 'purple' && (p.establishments[c.id] || 0) > 0)
+          .map((c) => `<button type="button" class="swap-card-chip ${sel.targetPlayerIndex === pIdx && sel.theirCardId === c.id ? 'selected' : ''}" data-swap-opp-player="${pIdx}" data-swap-opp-card="${c.id}">[${c.rollLabel}] ${c.name} ×${p.establishments[c.id]}</button>`).join('');
+        return `<div class="swap-section-label">向 <span style="color:${p.color};">${escapeHTML(p.name)}</span> 換入：</div><div class="swap-chip-grid">${chips}</div>`;
+      }).join('');
+      const canConfirm = Boolean(sel.ownCardId && sel.targetPlayerIndex !== null && sel.theirCardId);
+      return `
+        <div class="purple-prompt-box">
+          <h3 class="purple-prompt-title">🏢 商業中心發動！可與對手交換 1 間非重要建築：</h3>
+          <div class="swap-section-label">1. 選擇你要換出的建築：</div>
+          <div class="swap-chip-grid">${ownChips}</div>
+          <div style="margin-top:8px;"><div class="swap-section-label">2. 選擇要換入的對手建築：</div>${oppSections}</div>
+          <div class="roll-btn-group two-choices" style="margin-top:12px;">
+            <button type="button" class="roll-action-btn keep-btn" id="btn-confirm-swap" ${canConfirm ? '' : 'disabled style="opacity:0.45;cursor:not-allowed;"'}>🔄 確認交換</button>
+            <button type="button" class="roll-action-btn" style="background:#7A7265;border-color:#5C554B;box-shadow:0 4px 0 #474139;" id="btn-skip-swap">⏭️ 不交換</button>
+          </div>
+        </div>`;
+    }
+
+    function bindBusinessCenterEvents(stage, g) {
+      stage.querySelectorAll('[data-swap-own]').forEach((btn) => {
+        btn.addEventListener('click', () => { uiState.swapSelection.ownCardId = btn.dataset.swapOwn; renderTurnStage(g); });
+      });
+      stage.querySelectorAll('[data-swap-opp-card]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          uiState.swapSelection.targetPlayerIndex = Number(btn.dataset.swapOppPlayer);
+          uiState.swapSelection.theirCardId = btn.dataset.swapOppCard;
+          renderTurnStage(g);
+        });
+      });
+      document.getElementById('btn-confirm-swap')?.addEventListener('click', () => {
+        const { ownCardId, targetPlayerIndex, theirCardId } = uiState.swapSelection;
+        if (!ownCardId || targetPlayerIndex === null || !theirCardId) return;
+        sfx.steal();
+        resolveBusinessCenter(g, ownCardId, targetPlayerIndex, theirCardId);
+        uiState.swapSelection = { ownCardId: null, targetPlayerIndex: null, theirCardId: null };
+        autoSwitchTabAfterIncome(g);
+        renderGameScreen();
+      });
+      document.getElementById('btn-skip-swap')?.addEventListener('click', () => {
+        skipBusinessCenter(g);
+        uiState.swapSelection = { ownCardId: null, targetPlayerIndex: null, theirCardId: null };
+        autoSwitchTabAfterIncome(g);
+        renderGameScreen();
+      });
+    }
+
+    function triggerAnimatedRoll(diceCount) {
+      const g = uiState.game;
+      if (!g || g.phase !== 'ROLL' || uiState.isRollingAnim) return;
+      const activePlayer = g.players[g.activePlayerIndex];
+      const actualCount = diceCount === 2 && activePlayer.landmarks.train_station ? 2 : 1;
+      uiState.isRollingAnim = true;
+      sfx.dice();
+      let ticks = 0;
+      const interval = setInterval(() => {
+        ticks++;
+        uiState.animDice = Array.from({ length: actualCount }, () => Math.floor(Math.random() * 6) + 1);
+        renderTurnStage(g);
+        if (ticks >= 6) {
+          clearInterval(interval);
+          uiState.isRollingAnim = false;
+          rollDice(g, actualCount);
+          if (g.phase !== 'REROLL_DECISION') { playPostIncomeSound(g); autoSwitchTabAfterIncome(g); }
+          renderGameScreen();
+        }
+      }, 65);
+    }
+
+    function triggerAnimatedReroll(diceCount) {
+      const g = uiState.game;
+      if (!g || g.phase !== 'REROLL_DECISION' || uiState.isRollingAnim) return;
+      const activePlayer = g.players[g.activePlayerIndex];
+      const actualCount = diceCount === 2 && activePlayer.landmarks.train_station ? 2 : 1;
+      uiState.isRollingAnim = true;
+      sfx.dice();
+      let ticks = 0;
+      const interval = setInterval(() => {
+        ticks++;
+        uiState.animDice = Array.from({ length: actualCount }, () => Math.floor(Math.random() * 6) + 1);
+        renderTurnStage(g);
+        if (ticks >= 6) {
+          clearInterval(interval);
+          uiState.isRollingAnim = false;
+          rerollDice(g, actualCount);
+          playPostIncomeSound(g);
+          autoSwitchTabAfterIncome(g);
+          renderGameScreen();
+        }
+      }, 65);
+    }
+
+    function playPostIncomeSound(g) {
+      const anyCoinGain = g.coinDeltas.some((d) => d > 0);
+      const anySteal = g.turnEvents.some((e) => e.color === 'red' || e.color === 'purple');
+      if (anySteal) sfx.steal();
+      else if (anyCoinGain) sfx.coin();
+    }
+
+    function autoSwitchTabAfterIncome(g) {
+      const activePlayer = g.players[g.activePlayerIndex];
+      if (g.phase === 'BUILD' && !activePlayer.isAI) uiState.activeTab = 'market';
+    }
+
+    function renderTabsAndBoard(g) {
+      const activePlayer = g.players[g.activePlayerIndex];
+      const builtLmCount = countBuiltLandmarks(activePlayer);
+      document.getElementById('city-lm-badge').textContent = `${builtLmCount}/4`;
+      document.getElementById('tab-city').classList.toggle('active', uiState.activeTab === 'city');
+      document.getElementById('tab-market').classList.toggle('active', uiState.activeTab === 'market');
+
+      const affordableMarketCount = g.phase === 'BUILD'
+        ? ESTABLISHMENTS.filter((c) => canBuyEstablishment(g, c.id).ok).length + LANDMARKS.filter((l) => canBuildLandmark(g, l.id).ok).length
+        : 0;
+      const affordBadge = document.getElementById('market-afford-badge');
+      if (g.phase === 'BUILD' && affordableMarketCount > 0) {
+        affordBadge.classList.remove('hidden');
+        affordBadge.textContent = `可蓋 ${affordableMarketCount}`;
+      } else {
+        affordBadge.classList.add('hidden');
+      }
+
+      const container = document.getElementById('board-content');
+      const isHumanBuild = g.phase === 'BUILD' && !activePlayer.isAI;
+
+      if (uiState.activeTab === 'city') {
+        const lmCardsHTML = LANDMARKS.map((lm) => renderLandmarkCardHTML(lm, activePlayer.landmarks[lm.id], isHumanBuild && canBuildLandmark(g, lm.id).ok, `data-open-landmark="${lm.id}"`)).join('');
+        const ownedHTML = ESTABLISHMENTS.filter((c) => (activePlayer.establishments[c.id] || 0) > 0)
+          .map((c) => renderEstablishmentCardHTML(c, { ownerPlayer: activePlayer, ownedQty: activePlayer.establishments[c.id], actionAttr: `data-open-card="${c.id}"` })).join('');
+        container.innerHTML = `
+          <div class="section-heading-row"><h2 class="section-heading">🌟 地標建築（${builtLmCount}/4）</h2><span class="section-sub">蓋滿 4 座獲勝</span></div>
+          <div class="card-grid" style="margin-bottom:18px;">${lmCardsHTML}</div>
+          <div class="section-heading-row"><h2 class="section-heading">🏘️ 已蓋產業（${countTotalEstablishments(activePlayer)} 棟）</h2><span class="section-sub">點擊放大檢視</span></div>
+          <div class="card-grid">${ownedHTML}</div>`;
+      } else {
+        const lmCards = LANDMARKS.map((lm) => renderLandmarkCardHTML(lm, activePlayer.landmarks[lm.id], isHumanBuild && canBuildLandmark(g, lm.id).ok, `data-open-landmark="${lm.id}"`)).join('');
+        const topLandmarksSection = `
+          <div class="section-heading-row"><h2 class="section-heading">🌟 完成地標（${builtLmCount}/4）</h2><span class="section-sub">無順序限制</span></div>
+          <div class="card-grid" style="margin-bottom:18px;">${lmCards}</div>`;
+
+        let marketCards = ESTABLISHMENTS.filter((c) => g.marketMode === 'variant10' ? (g.market[c.id] || 0) > 0 : true);
+        if (uiState.marketFilter === 'affordable') {
+          marketCards = marketCards.filter((c) => (g.market[c.id] || 0) > 0 && activePlayer.coins >= c.cost && !(c.color === 'purple' && (activePlayer.establishments[c.id] || 0) >= 1));
+        } else if (uiState.marketFilter === 'low') marketCards = marketCards.filter((c) => c.rolls[0] <= 6);
+        else if (uiState.marketFilter === 'high') marketCards = marketCards.filter((c) => c.rolls[0] >= 7);
+
+        const deckNote = g.marketMode === 'variant10' ? `牌庫剩 ${g.deck.length} 張` : '點數 1 → 12 排列';
+        const marketGridHTML = marketCards.length > 0
+          ? marketCards.map((c) => renderEstablishmentCardHTML(c, { ownerPlayer: activePlayer, marketQty: g.market[c.id] || 0, highlightAffordable: isHumanBuild && canBuyEstablishment(g, c.id).ok, actionAttr: `data-open-card="${c.id}"` })).join('')
+          : `<div style="grid-column:1/-1;text-align:center;padding:26px 12px;background:#FFF;border-radius:16px;border:1.5px solid var(--paper-border);font-size:17px;font-weight:800;color:var(--ink-muted);">目前沒有符合此篩選條件的建築</div>`;
+
+        container.innerHTML = `
+          ${topLandmarksSection}
+          <div class="section-heading-row"><h2 class="section-heading">📘 藍圖市場</h2><span class="section-sub">${deckNote}</span></div>
+          <div class="filter-bar">
+            <button type="button" class="filter-pill ${uiState.marketFilter === 'all' ? 'active' : ''}" data-filter="all">全部建築</button>
+            <button type="button" class="filter-pill ${uiState.marketFilter === 'affordable' ? 'active' : ''}" data-filter="affordable">💰 買得起</button>
+            <button type="button" class="filter-pill ${uiState.marketFilter === 'low' ? 'active' : ''}" data-filter="low">🎲 1–6 點</button>
+            <button type="button" class="filter-pill ${uiState.marketFilter === 'high' ? 'active' : ''}" data-filter="high">🎲🎲 7–12 點</button>
+          </div>
+          <div class="card-grid">${marketGridHTML}</div>`;
+      }
+
+      container.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => { uiState.marketFilter = btn.dataset.filter; renderTabsAndBoard(g); });
+      });
+      container.querySelectorAll('[data-open-card]').forEach((btn) => {
+        btn.addEventListener('click', () => openEstablishmentModal(btn.dataset.openCard));
+      });
+      container.querySelectorAll('[data-open-landmark]').forEach((btn) => {
+        btn.addEventListener('click', () => openLandmarkModal(btn.dataset.openLandmark));
+      });
+    }
+
+    function renderBottomBar(g) {
+      const bar = document.getElementById('bottom-bar');
+      const activePlayer = g.players[g.activePlayerIndex];
+      if (g.phase === 'BUILD' && !activePlayer.isAI) {
+        bar.classList.remove('hidden');
+        document.getElementById('bottom-wallet-status').innerHTML = `${getCoinSVG(1, 26)}<span>金幣 <strong>${activePlayer.coins}</strong> 元</span>`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function openModalHTML(innerHTML) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `<div class="modal-sheet">${innerHTML}</div>`;
+      root.classList.remove('hidden');
+      root.onclick = (e) => { if (e.target === root) closeModal(); };
+      root.querySelector('[data-close-modal]')?.addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+    }
+
+    function openEstablishmentModal(cardId) {
+      const g = uiState.game;
+      if (!g) return;
+      const card = ESTABLISHMENT_MAP[cardId];
+      if (!card) return;
+      const activePlayer = g.players[g.activePlayerIndex];
+      const cat = CATEGORY_META[card.color];
+      const iconMeta = ICON_META[card.icon];
+      const owned = activePlayer.establishments[card.id] || 0;
+      const marketLeft = g.market[card.id] || 0;
+      const check = canBuyEstablishment(g, card.id);
+      const isHumanBuild = g.phase === 'BUILD' && !activePlayer.isAI;
+
+      const buildBtnHTML = isHumanBuild
+        ? `<button type="button" class="build-confirm-btn" id="modal-buy-card-btn" ${check.ok ? '' : 'disabled'}>${check.ok ? `🔨 花費 ${card.cost} 元建造【${card.name}】` : `無法建造：${check.reason}`}</button>`
+        : '';
+
+      openModalHTML(`
+        <div class="modal-close-row"><h3 class="modal-title">${cat.name}詳情</h3><button type="button" class="close-pill-btn" data-close-modal>關閉 ✕</button></div>
+        <div class="jumbo-card-frame">
+          <div class="mk-card color-${card.color}" style="pointer-events:none;">
+            <div class="mk-card-inner">
+              <div class="mk-card-banner">${card.rollLabel}</div>
+              <div class="mk-card-body">
+                <div class="mk-card-title-row">${getTypeIconSVG(card.icon, 24)}<span class="mk-card-name">${card.name}</span></div>
+                <div class="card-art-wrap">${getCardArtSVG(card.id)}</div>
+                <div class="mk-card-effect">${card.fullEffect}</div>
+                <div class="mk-card-footer">${getCoinSVG(card.cost, 34)}<span class="mk-qty-pill">市場剩 ${marketLeft} 張</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-meta-box">
+          <div>🎯 <strong>發動時機：</strong>${cat.timing}（${card.rollLabel} 點）</div>
+          <div>🎲 <strong>擲出機率：</strong>${getRollOddsText(card.rolls)}</div>
+          <div>🏷️ <strong>類型符號：</strong>${iconMeta.name}（目前已擁有 ${owned} 座）</div>
+        </div>
+        ${buildBtnHTML}`);
+
+      document.getElementById('modal-buy-card-btn')?.addEventListener('click', () => {
+        if (!canBuyEstablishment(g, card.id).ok) return;
+        sfx.build(); buyEstablishment(g, card.id); uiState.activeTab = 'city'; closeModal(); renderGameScreen();
+      });
+    }
+
+    function openLandmarkModal(landmarkId) {
+      const g = uiState.game;
+      if (!g) return;
+      const lm = LANDMARK_MAP[landmarkId];
+      if (!lm) return;
+      const activePlayer = g.players[g.activePlayerIndex];
+      const isBuilt = activePlayer.landmarks[lm.id];
+      const check = canBuildLandmark(g, lm.id);
+      const isHumanBuild = g.phase === 'BUILD' && !activePlayer.isAI;
+      let buildBtnHTML = '';
+      if (isHumanBuild && !isBuilt) {
+        const willWin = countBuiltLandmarks(activePlayer) === 3 && check.ok;
+        buildBtnHTML = `<button type="button" class="build-confirm-btn" id="modal-build-lm-btn" ${check.ok ? '' : 'disabled'}>${check.ok ? (willWin ? `🏆 花費 ${lm.cost} 元完工並贏得勝利！` : `🌟 花費 ${lm.cost} 元完成【${lm.name}】`) : `無法完工：${check.reason}`}</button>`;
+      }
+      openModalHTML(`
+        <div class="modal-close-row"><h3 class="modal-title">地標建築詳情</h3><button type="button" class="close-pill-btn" data-close-modal>關閉 ✕</button></div>
+        <div class="jumbo-card-frame">${renderLandmarkCardHTML(lm, isBuilt)}</div>
+        <div class="card-meta-box">
+          <div>🏛️ <strong>目前狀態：</strong>${isBuilt ? '✨ 已完工啟用中' : '🚧 興建中（翻面即可啟用）'}</div>
+          <div>💰 <strong>完工費用：</strong>${lm.cost} 元（你目前持有 ${activePlayer.coins} 元）</div>
+          <div>📌 <strong>規則提醒：</strong>地標沒有建造順序限制，率先完成全部 4 座地標即刻獲勝！</div>
+        </div>
+        ${buildBtnHTML}`);
+
+      document.getElementById('modal-build-lm-btn')?.addEventListener('click', () => {
+        if (!canBuildLandmark(g, lm.id).ok) return;
+        buildLandmark(g, lm.id);
+        closeModal();
+        if (g.phase === 'GAME_OVER') { sfx.victory(); renderGameScreen(); openVictoryModal(); }
+        else { sfx.landmark(); uiState.activeTab = 'city'; renderGameScreen(); }
+      });
+    }
+
+    function openPlayerCityModal(playerIdx) {
+      const g = uiState.game;
+      if (!g) return;
+      const p = g.players[playerIdx];
+      const lmBadges = LANDMARKS.map((lm) => {
+        const built = p.landmarks[lm.id];
+        return `<div style="padding:8px 10px;border-radius:11px;border:1.5px solid ${built ? '#E58D24' : '#CFC7B6'};background:${built ? '#FFF8E6' : '#F1EFEA'};font-size:15px;font-weight:800;"><div>${built ? '✨' : '🚧'} <strong>${lm.name}</strong>（$${lm.cost}）</div><div style="font-size:13.5px;color:var(--ink-muted);">${lm.shortEffect}</div></div>`;
+      }).join('');
+      const cardsList = ESTABLISHMENTS.filter((c) => (p.establishments[c.id] || 0) > 0).map((c) => {
+        const cat = CATEGORY_META[c.color];
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:11px;background:${cat.cardBg};border:1.5px solid ${cat.border};font-size:16px;font-weight:800;"><span><strong style="display:inline-block;min-width:42px;text-align:center;background:${cat.headerBg};color:#FFF;border-radius:6px;padding:1px 6px;margin-right:6px;">${c.rollLabel}</strong>${c.name}</span><span>×${p.establishments[c.id]}</span></div>`;
+      }).join('');
+
+      openModalHTML(`
+        <div class="modal-close-row">
+          <h3 class="modal-title" style="display:flex;align-items:center;gap:8px;"><span class="mayor-dot" style="background:${p.color};">P${playerIdx + 1}</span>${escapeHTML(p.name)} 的城市</h3>
+          <button type="button" class="close-pill-btn" data-close-modal>關閉 ✕</button>
+        </div>
+        <div class="card-meta-box" style="flex-direction:row;align-items:center;justify-content:space-between;">
+          <span>持有金幣：<strong>${p.coins} 元</strong></span>
+          <span>完工地標：<strong>${countBuiltLandmarks(p)} / 4 座</strong></span>
+        </div>
+        <h4 style="margin:10px 0 8px;font-size:17px;font-weight:900;">🌟 四座地標狀態</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">${lmBadges}</div>
+        <h4 style="margin:10px 0 8px;font-size:17px;font-weight:900;">🏘️ 擁有的建築（共 ${countTotalEstablishments(p)} 棟）</h4>
+        <div style="display:flex;flex-direction:column;gap:7px;">${cardsList}</div>`);
+    }
+
+    function openRulesModal() {
+      openModalHTML(`
+        <div class="modal-close-row"><h3 class="modal-title">📖 官方規則速覽</h3><button type="button" class="close-pill-btn" data-close-modal>關閉 ✕</button></div>
+        <div class="rule-block">
+          <h4>🏆 獲勝條件</h4>
+          <p>每位市長起始擁有 <strong>3 元</strong>、1 座<strong>小麥田</strong>、1 間<strong>麵包店</strong>，以及 4 座興建中的<strong>地標</strong>。最先將自己 <strong>4 座地標全部完工</strong>的玩家立刻獲勝！</p>
+        </div>
+        <div class="rule-block">
+          <h4>🔄 每回合三個步驟</h4>
+          <p><strong>1. 擲骰：</strong>預設擲 1 顆骰子；蓋好「火車站」後可自由選擇擲 1 或 2 顆（2 顆看總和）。</p>
+          <p><strong>2. 獲得收入：</strong>依點數發動對應建築，嚴格按以下順序結算：</p>
+          <ul style="padding-left:20px;margin:4px 0;">
+            <li><span style="color:var(--mk-red);">🔴 紅色（餐飲業）</span>：別人擲出時，向擲骰者收錢（最先執行！若不足支付多人，依<strong>逆時鐘方向</strong>依序付到沒錢為止，不會變負數）。</li>
+            <li><span style="color:var(--mk-green);">🟢 綠色（次級產業）</span>：只有<strong>自己擲出</strong>時從銀行領錢。</li>
+            <li><span style="color:var(--mk-blue);">🔵 藍色（初級產業）</span>：<strong>任何人擲出</strong>時，所有擁有者皆從銀行領錢。</li>
+            <li><span style="color:var(--mk-purple);">🟣 紫色（重要建築）</span>：只有<strong>自己擲出</strong>時發動強大效果（同種紫色建築每人限蓋 1 座）。</li>
+          </ul>
+          <p><strong>3. 建設：</strong>每回合最多可購買 <strong>1 棟新建築</strong>「或」完成 <strong>1 座地標</strong>（地標無順序限制），也可不建設存錢。</p>
+        </div>
+        <div class="rule-block">
+          <h4>🌟 四座地標能力</h4>
+          <p>• <strong>火車站（$4）：</strong>每回合可自由選擲 1 或 2 顆骰子。</p>
+          <p>• <strong>購物中心（$10）：</strong>你的每間 ☕（餐飲）與 🍞（麵包／便利商店）獲得收入時，每張額外 +1 元。</p>
+          <p>• <strong>主題樂園（$16）：</strong>擲出 2 顆相同數字（雙骰同點）時，本回合結束後立刻再進行一回合！</p>
+          <p>• <strong>廣播電台（$22）：</strong>每回合有 1 次重新擲骰機會（以重擲後的結果為準）。</p>
+        </div>`);
+    }
+
+    function openLogsModal() {
+      const g = uiState.game;
+      if (!g) return;
+      const items = [...g.logs].reverse().slice(0, 60)
+        .map((entry) => `<div class="log-item"><span style="color:var(--ink-muted);font-size:13.5px;margin-right:6px;">[回合${entry.turn}]</span>${escapeHTML(entry.text)}</div>`).join('');
+      openModalHTML(`<div class="modal-close-row"><h3 class="modal-title">📜 對局歷史紀錄</h3><button type="button" class="close-pill-btn" data-close-modal>關閉 ✕</button></div><div class="log-list">${items}</div>`);
+    }
+
+    function openNewGameConfirmModal() {
+      openModalHTML(`
+        <div class="modal-close-row"><h3 class="modal-title">🔄 開啟新對局？</h3><button type="button" class="close-pill-btn" data-close-modal>取消</button></div>
+        <p style="font-size:17px;font-weight:800;color:var(--ink-body);margin:6px 0 18px;">確定要結束目前的骰子街對局，返回開局設定畫面嗎？</p>
+        <div class="roll-btn-group two-choices">
+          <button type="button" class="roll-action-btn" style="background:var(--mk-red);border-color:#9C2B23;box-shadow:0 4px 0 #7A1F19;" id="btn-confirm-reset">確定開新局</button>
+          <button type="button" class="roll-action-btn keep-btn" data-close-modal>繼續遊玩</button>
+        </div>`);
+      document.getElementById('btn-confirm-reset')?.addEventListener('click', () => {
+        clearAITimer(); uiState.game = null;
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        closeModal(); renderSetupScreen();
+      });
+    }
+
+    function openVictoryModal() {
+      const g = uiState.game;
+      if (!g || g.winnerIndex === null) return;
+      const winner = g.players[g.winnerIndex];
+      const ranked = [...g.players].sort((a, b) => (countBuiltLandmarks(b) - countBuiltLandmarks(a)) || (b.coins - a.coins));
+      const standingsHTML = ranked.map((p, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '🎖️';
+        return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:${i === 0 ? '#FFF8E6' : '#FFF'};border:2px solid ${i === 0 ? '#E58D24' : 'var(--paper-border)'};font-size:16.5px;font-weight:800;margin-bottom:8px;"><span>${medal} ${escapeHTML(p.name)}</span><span>🌟 ${countBuiltLandmarks(p)}/4 ｜ 🪙 ${p.coins} 元</span></div>`;
+      }).join('');
+
+      openModalHTML(`
+        <div class="victory-banner">
+          <div class="victory-trophy">🏆</div>
+          <h2 style="margin:0 0 6px;font-size:26px;font-weight:900;color:#6B3D06;">恭喜【${escapeHTML(winner.name)}】獲勝！</h2>
+          <p style="margin:0;font-size:16.5px;font-weight:800;color:var(--ink-muted);">於第 ${g.turnNumber} 回合率先完成全部 4 座城市地標！</p>
+        </div>
+        <div style="margin-bottom:16px;">${standingsHTML}</div>
+        <div class="roll-btn-group" style="gap:10px;">
+          <button type="button" class="primary-cta-btn" id="btn-rematch">🎲 同批市長再玩一局！</button>
+          <div class="roll-btn-group two-choices">
+            <button type="button" class="icon-btn" style="min-height:46px;font-size:16px;" id="btn-back-setup">⚙️ 調整設定</button>
+            <button type="button" class="icon-btn" style="min-height:46px;font-size:16px;" data-close-modal>👀 查看盤面</button>
+          </div>
+        </div>`);
+
+      document.getElementById('btn-rematch')?.addEventListener('click', () => { closeModal(); startNewGameFromSetup(); });
+      document.getElementById('btn-back-setup')?.addEventListener('click', () => { uiState.game = null; closeModal(); renderSetupScreen(); });
+    }
+
+    function clearAITimer() {
+      if (uiState.aiTimer) { clearTimeout(uiState.aiTimer); uiState.aiTimer = null; }
+    }
+
+    function scheduleAIIfNeeded() {
+      clearAITimer();
+      const g = uiState.game;
+      if (!g || g.phase === 'GAME_OVER' || uiState.isRollingAnim) return;
+      const activePlayer = g.players[g.activePlayerIndex];
+      if (!activePlayer.isAI) return;
+      uiState.aiTimer = setTimeout(() => {
+        const decision = computeAIDecision(g);
+        if (decision.action === 'roll') { triggerAnimatedRoll(decision.diceCount); return; }
+        if (decision.action === 'acceptRoll') { acceptRoll(g); playPostIncomeSound(g); renderGameScreen(); return; }
+        if (decision.action === 'reroll') { triggerAnimatedReroll(decision.diceCount); return; }
+        if (decision.action === 'tv') { sfx.steal(); resolveTVStation(g, decision.targetPlayerIndex); renderGameScreen(); return; }
+        if (decision.action === 'swap') { sfx.steal(); resolveBusinessCenter(g, decision.ownCardId, decision.targetPlayerIndex, decision.theirCardId); renderGameScreen(); return; }
+        if (decision.action === 'skipSwap') { skipBusinessCenter(g); renderGameScreen(); return; }
+        if (decision.action === 'buildLandmark') {
+          buildLandmark(g, decision.landmarkId);
+          if (g.phase === 'GAME_OVER') { sfx.victory(); renderGameScreen(); openVictoryModal(); }
+          else { sfx.landmark(); renderGameScreen(); }
+          return;
+        }
+        if (decision.action === 'buyEstablishment') { sfx.build(); buyEstablishment(g, decision.cardId); renderGameScreen(); return; }
+        endTurnWithoutBuild(g);
+        renderGameScreen();
+      }, 750);
+    }
+
+    function startNewGameFromSetup() {
+      clearAITimer();
+      const playersCfg = uiState.setupSeats.slice(0, uiState.setupPlayerCount).map((s, idx) => ({
+        name: s.name.trim() || `市長 ${idx + 1}`,
+        isAI: s.isAI
+      }));
+      uiState.game = createGame({ players: playersCfg, marketMode: uiState.setupMarketMode, startingPlayerIndex: 0 });
+      uiState.activeTab = 'city';
+      uiState.marketFilter = 'all';
+      uiState.swapSelection = { ownCardId: null, targetPlayerIndex: null, theirCardId: null };
+      sfx.build();
+      renderGameScreen();
+    }
+
+    function initApp() {
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        e.currentTarget.textContent = sfx.toggle() ? '🔊' : '🔇';
+      });
+      document.getElementById('btn-rules').addEventListener('click', openRulesModal);
+      document.getElementById('btn-logs').addEventListener('click', openLogsModal);
+      document.getElementById('btn-new-game').addEventListener('click', openNewGameConfirmModal);
+
+      document.querySelectorAll('#player-count-selector .count-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { uiState.setupPlayerCount = Number(btn.dataset.count); renderSetupScreen(); });
+      });
+      document.querySelectorAll('#market-mode-selector .mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { uiState.setupMarketMode = btn.dataset.mode; renderSetupScreen(); });
+      });
+      document.getElementById('btn-resume-saved').addEventListener('click', () => {
+        const saved = loadSavedGameFromStorage();
+        if (saved) { uiState.game = saved; uiState.activeTab = saved.phase === 'BUILD' ? 'market' : 'city'; renderGameScreen(); }
+      });
+      document.getElementById('btn-start-game').addEventListener('click', startNewGameFromSetup);
+      document.getElementById('tab-city').addEventListener('click', () => { uiState.activeTab = 'city'; if (uiState.game) renderTabsAndBoard(uiState.game); });
+      document.getElementById('tab-market').addEventListener('click', () => { uiState.activeTab = 'market'; if (uiState.game) renderTabsAndBoard(uiState.game); });
+      document.getElementById('btn-pass-build').addEventListener('click', () => {
+        const g = uiState.game;
+        if (!g || g.phase !== 'BUILD') return;
+        endTurnWithoutBuild(g);
+        uiState.activeTab = 'city';
+        renderGameScreen();
+      });
+
+      renderSetupScreen();
+    }
+
+    initApp();
+  })();
+  </script>
+</body>
+</html>
