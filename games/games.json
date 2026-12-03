@@ -1,0 +1,22 @@
+{
+  "games": [
+    {
+      "id": "machi-koro",
+      "name": "骰子街",
+      "subtitle": "MACHI KORO",
+      "description": "擲出好運、建設產業，搶先完成 4 座地標的多人輪流桌遊。",
+      "version": "1.0.0",
+      "entry": "./games/machi-koro/index.html",
+      "players": "2–4 人同機／AI",
+      "tags": [
+        "桌遊",
+        "策略",
+        "同機對戰"
+      ],
+      "accent": "#2B7BB9",
+      "icon": "🎲",
+      "cover": "./games/machi-koro/cover.svg",
+      "order": 1
+    }
+  ]
+}
