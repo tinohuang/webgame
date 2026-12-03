@@ -144,6 +144,22 @@
       box-shadow: none;
     }
 
+    .portal-back-btn {
+      text-decoration: none;
+      padding: 5px 8px;
+      flex-shrink: 0;
+    }
+
+    .portal-back-label {
+      display: none;
+    }
+
+    @media (min-width: 440px) {
+      .portal-back-label {
+        display: inline;
+      }
+    }
+
     .setup-screen {
       max-width: 540px;
       margin: 0 auto;
@@ -1238,6 +1254,7 @@
   <div id="app" class="app-shell">
     <header class="top-header" id="top-header">
       <div class="brand-title">
+        <a href="../../index.html" class="icon-btn portal-back-btn" id="btn-back-portal" aria-label="返回遊戲大廳" title="返回遊戲大廳">←<span class="portal-back-label"> 大廳</span></a>
         <span class="brand-logo-badge">骰子街</span>
         <span class="brand-sub" id="turn-counter-badge">MACHI KORO</span>
       </div>

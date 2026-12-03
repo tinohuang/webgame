@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#F6F1E3" />
+  <title>小遊戲合集｜行動網頁桌遊與小品遊戲入口</title>
+  <meta
+    name="description"
+    content="免安裝、打開瀏覽器即玩的手機友善網頁小遊戲合集，收錄多人輪流桌遊與休閒小品遊戲。"
+  />
+  <link rel="stylesheet" href="./assets/portal.css" />
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <div class="portal-brand">
+        <div class="portal-title-row">
+          <span class="portal-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="18" height="18" rx="4.5" stroke="currentColor" stroke-width="2.2"/>
+              <circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/>
+              <circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.6" fill="#F8C94E"/>
+              <circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/>
+              <circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/>
+            </svg>
+          </span>
+          <h1 class="portal-title">小遊戲合集</h1>
+        </div>
+        <p class="portal-tagline">免安裝、手機打開就能玩的網頁小遊戲</p>
+      </div>
+      <div class="portal-count" id="game-count" aria-live="polite">載入中…</div>
+    </header>
+
+    <div class="portal-toolbar hidden" id="portal-toolbar">
+      <label class="search-field" for="game-search-input">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20L16.2 16.2"/>
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="game-search-input"
+          class="search-input"
+          placeholder="搜尋遊戲名稱或標籤…"
+          autocomplete="off"
+        />
+      </label>
+    </div>
+
+    <main class="portal-main">
+      <section class="game-grid" id="game-grid" aria-label="遊戲選單列表"></section>
+
+      <section class="empty-state hidden" id="empty-state" aria-live="polite">
+        <p class="empty-state-title" id="empty-state-title">目前尚未收錄任何遊戲</p>
+        <p class="empty-state-desc" id="empty-state-desc">
+          新增遊戲至 ./games/&lt;資料夾名&gt;/ 並同步清單後即可顯示於此。
+        </p>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <p>WebGame Collection</p>
+      <p>所有遊戲皆可於手機與桌面瀏覽器直接遊玩</p>
+    </footer>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-family:sans-serif;">
+      請開啟瀏覽器 JavaScript 以顯示遊戲選單，或直接前往
+      <a href="./games/machi-koro/index.html">骰子街 MACHI KORO</a>。
+    </p>
+  </noscript>
+
+  <script src="./games/games.js"></script>
+  <script src="./assets/portal.js"></script>
+</body>
+</html>
