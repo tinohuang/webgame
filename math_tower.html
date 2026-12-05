@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>小小建築師｜加減法蓋大樓 100 層挑戰</title>
+  <meta name="description" content="專為國小低年級設計的清新可愛手機加減法練習遊戲！支援 1-10（一星）、1-20（二星）、1-30（三星）難度與中途切換，數字鍵盤作答，每答對一題蓋一層樓，每五層解鎖研發新外觀，最高挑戰 100 層！" />
+  <style>
+    :root {
+      --cream-bg: #FFFDF7;
+      --cream-soft: #FAF5E8;
+      --cream-border: #E8DEC8;
+      --cream-shadow: #D8CCB2;
+      --ink-dark: #362E28;
+      --ink-body: #5A4E45;
+      --ink-muted: #8C7E72;
+
+      --mint: #34B87A;
+      --mint-light: #E8F9F0;
+      --mint-dark: #22915D;
+
+      --coral: #FF7B63;
+      --coral-light: #FFF0EC;
+      --coral-dark: #D95A43;
+
+      --sky: #4AA8F5;
+      --sky-light: #EAF5FF;
+      --sky-dark: #2B82CC;
+
+      --honey: #FFB830;
+      --honey-light: #FFF7E0;
+      --honey-dark: #D69012;
+
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 26px;
+      --radius-pill: 999px;
+
+      --font-round: "PingFang TC", "Hiragino Maru Gothic ProN", "Noto Sans TC", "Microsoft JhengHei", "Varela Round", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-round);
+      color: var(--ink-dark);
+      background: linear-gradient(180deg, #B8E7FF 0%, #E7F7FF 55%, #FFFDF5 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      color: inherit;
+      padding: 0;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--sky);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--cream-bg);
+      box-shadow: 0 0 40px rgba(74, 140, 184, 0.18);
+    }
+
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        background: radial-gradient(circle at 20% 15%, #D8F3FF 0%, #BCE8FF 45%, #D9F2E6 100%);
+      }
+      .app-shell {
+        height: min(880px, calc(100dvh - 24px));
+        border-radius: 32px;
+        border: 5px solid #FFFFFF;
+        box-shadow: 0 22px 60px rgba(54, 96, 128, 0.2), 0 4px 12px rgba(54, 96, 128, 0.08);
+      }
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.98);
+      visibility: hidden;
+    }
+
+    /* ==================== SETUP / HOME SCREEN ==================== */
+    .setup-screen {
+      background: linear-gradient(180deg, #C7ECFF 0%, #EBF9FF 34%, #FFFDF6 62%, #E2F6E4 100%);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+      gap: 15px;
+    }
+
+    .setup-hero {
+      position: relative;
+      text-align: center;
+      padding-top: 6px;
+    }
+
+    .hero-scene {
+      width: 100%;
+      max-width: 280px;
+      height: 114px;
+      margin: 0 auto 6px;
+      display: block;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: var(--ink-dark);
+      line-height: 1.2;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .game-subtitle {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-body);
+    }
+
+    .resume-card {
+      background: linear-gradient(135deg, #FFF7DF 0%, #FFEDC2 100%);
+      border: 2.5px solid #F7CE76;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 0 #E5BC63;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .resume-card.hidden { display: none; }
+
+    .resume-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .resume-title { font-size: 14.5px; font-weight: 900; color: #7D4E00; }
+    .resume-meta { font-size: 12px; font-weight: 800; color: #9A6818; }
+
+    .btn-resume {
+      flex-shrink: 0;
+      background: var(--honey);
+      color: #4D2F00;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 4px 0 var(--honey-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-resume:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--honey-dark); }
+
+    .setup-card {
+      background: rgba(255, 253, 248, 0.95);
+      border: 2.5px solid var(--cream-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: 0 6px 0 rgba(216, 204, 178, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .option-group { display: flex; flex-direction: column; gap: 9px; }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--ink-body);
+    }
+
+    .option-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: var(--sky-light);
+      color: var(--sky-dark);
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .choice-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+
+    .select-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 12px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--cream-soft);
+      border: 2.5px solid var(--cream-border);
+      box-shadow: 0 4px 0 var(--cream-shadow);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .select-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--cream-shadow); }
+
+    .tile-stars {
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #E5A016;
+      line-height: 1;
+    }
+
+    .select-tile .tile-main {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink-dark);
+      font-variant-numeric: tabular-nums;
+    }
+    .select-tile .tile-sub { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+
+    .select-tile.active[data-theme="mint"] { background: var(--mint-light); border-color: var(--mint); box-shadow: 0 4px 0 var(--mint-dark); }
+    .select-tile.active[data-theme="mint"] .tile-main { color: #166F45; }
+    .select-tile.active[data-theme="mint"] .tile-sub { color: #248F5D; }
+
+    .select-tile.active[data-theme="sky"] { background: var(--sky-light); border-color: var(--sky); box-shadow: 0 4px 0 var(--sky-dark); }
+    .select-tile.active[data-theme="sky"] .tile-main { color: #1A62A3; }
+    .select-tile.active[data-theme="sky"] .tile-sub { color: #2B82CC; }
+
+    .select-tile.active[data-theme="coral"] { background: var(--coral-light); border-color: var(--coral); box-shadow: 0 4px 0 var(--coral-dark); }
+    .select-tile.active[data-theme="coral"] .tile-main { color: #B83D28; }
+    .select-tile.active[data-theme="coral"] .tile-sub { color: #D95A43; }
+
+    .select-tile.active[data-theme="honey"] { background: var(--honey-light); border-color: var(--honey); box-shadow: 0 4px 0 var(--honey-dark); }
+    .select-tile.active[data-theme="honey"] .tile-main { color: #8A5800; }
+    .select-tile.active[data-theme="honey"] .tile-sub { color: #B0720A; }
+
+    .btn-primary-big {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #47CA8A 0%, #31B575 100%);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 0 var(--mint-dark), 0 10px 20px rgba(34, 145, 93, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-primary-big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--mint-dark), 0 4px 10px rgba(34, 145, 93, 0.2); }
+
+    .setup-tip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding-bottom: 4px;
+    }
+
+    .setup-tip-pill {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid var(--cream-border);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* ==================== GAMEPLAY SCREEN ==================== */
+    .game-screen { background: var(--cream-bg); }
+
+    .game-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(9px, env(safe-area-inset-top)) 12px 8px;
+      background: rgba(255, 253, 248, 0.96);
+      border-bottom: 1.5px solid var(--cream-border);
+    }
+
+    .hud-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      box-shadow: 0 3px 0 var(--cream-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .hud-icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cream-shadow); }
+    .hud-icon-btn.has-badge { position: relative; }
+
+    .hud-badge-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: var(--radius-pill);
+      background: var(--coral);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .hud-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hud-floor-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-floor-num { font-size: 19px; color: var(--ink-dark); line-height: 1; }
+    .hud-floor-total { font-size: 11.5px; color: var(--ink-muted); }
+
+    .hud-op-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--sky-light);
+      border: 1.5px solid #9FD1FA;
+      color: var(--sky-dark);
+      box-shadow: 0 2px 0 #BCE0FC;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .hud-op-btn:active { transform: translateY(1.5px); box-shadow: 0 0.5px 0 #BCE0FC; }
+
+    .rd-progress-bar { display: flex; align-items: center; gap: 6px; }
+    .rd-label { font-size: 10.5px; font-weight: 800; color: var(--ink-muted); white-space: nowrap; }
+    .rd-pips { display: flex; align-items: center; gap: 4px; }
+
+    .rd-pip {
+      width: 12px;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: #E8E0D0;
+      transition: background 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .rd-pip.filled { background: var(--honey); box-shadow: 0 1px 0 var(--honey-dark); transform: scale(1.1); }
+    .rd-pip.full-glow { background: var(--mint); box-shadow: 0 1px 0 var(--mint-dark); }
+
+    .hud-right-group { display: flex; align-items: center; gap: 6px; }
+
+    /* STAR DIFFICULTY SWITCHER & PER-DIFFICULTY COUNTER BAR */
+    .diff-tracker-bar {
+      position: relative;
+      z-index: 19;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 6px 10px 7px;
+      background: #FFFBF0;
+      border-bottom: 2px solid var(--cream-border);
+    }
+
+    .diff-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--cream-border);
+      box-shadow: 0 2.5px 0 var(--cream-shadow);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .diff-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 0.5px 0 var(--cream-shadow);
+    }
+
+    .diff-pill-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.1;
+    }
+
+    .diff-pill-stars {
+      font-size: 10.5px;
+      color: #E8A115;
+      letter-spacing: 0.5px;
+    }
+
+    .diff-pill-range {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .diff-pill-count {
+      font-size: 12px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--cream-soft);
+      color: var(--ink-body);
+      white-space: nowrap;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .diff-pill.bump .diff-pill-count {
+      transform: scale(1.24);
+    }
+
+    .diff-pill.active[data-range="10"] {
+      background: var(--mint-light);
+      border-color: var(--mint);
+      box-shadow: 0 2.5px 0 var(--mint-dark);
+    }
+    .diff-pill.active[data-range="10"] .diff-pill-range { color: #166F45; }
+    .diff-pill.active[data-range="10"] .diff-pill-count { background: var(--mint); color: #FFFFFF; }
+
+    .diff-pill.active[data-range="20"] {
+      background: var(--sky-light);
+      border-color: var(--sky);
+      box-shadow: 0 2.5px 0 var(--sky-dark);
+    }
+    .diff-pill.active[data-range="20"] .diff-pill-range { color: #1A62A3; }
+    .diff-pill.active[data-range="20"] .diff-pill-count { background: var(--sky); color: #FFFFFF; }
+
+    .diff-pill.active[data-range="30"] {
+      background: var(--coral-light);
+      border-color: var(--coral);
+      box-shadow: 0 2.5px 0 var(--coral-dark);
+    }
+    .diff-pill.active[data-range="30"] .diff-pill-range { color: #B83D28; }
+    .diff-pill.active[data-range="30"] .diff-pill-count { background: var(--coral); color: #FFFFFF; }
+
+    /* ==================== TOWER VIEWPORT ==================== */
+    .tower-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 195px;
+      overflow: hidden;
+      transition: background 1.2s ease;
+      background: linear-gradient(180deg, #9AD9FF 0%, #D4F1FF 65%, #F2FBFF 100%);
+    }
+
+    .tower-stage.sky-meadow { background: linear-gradient(180deg, #8FD4FF 0%, #CBEFFF 58%, #EEFAFF 100%); }
+    .tower-stage.sky-clouds { background: linear-gradient(180deg, #74C2FA 0%, #B4E4FF 55%, #E8F7FF 100%); }
+    .tower-stage.sky-sunset { background: linear-gradient(180deg, #FF9E8A 0%, #FFC89E 52%, #FFF0C8 100%); }
+    .tower-stage.sky-twilight { background: linear-gradient(180deg, #7A8CE8 0%, #A9B4F7 52%, #E8D5FA 100%); }
+    .tower-stage.sky-space { background: linear-gradient(180deg, #4B5AA8 0%, #6E7AC4 52%, #A6A9E6 100%); }
+
+    .sky-decor { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .cloud { position: absolute; opacity: 0.85; animation: driftCloud linear infinite; }
+    .cloud-1 { top: 12%; left: -20%; width: 74px; animation-duration: 28s; }
+    .cloud-2 { top: 34%; left: -25%; width: 56px; animation-duration: 36s; animation-delay: -14s; opacity: 0.65; }
+    .cloud-3 { top: 62%; left: -18%; width: 64px; animation-duration: 32s; animation-delay: -22s; opacity: 0.75; }
+
+    @keyframes driftCloud {
+      from { transform: translateX(0); }
+      to { transform: translateX(560px); }
+    }
+
+    .sky-celestial { position: absolute; top: 12px; right: 16px; width: 50px; height: 50px; transition: transform 0.6s ease, opacity 0.6s ease; }
+
+    .stars-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; }
+    .tower-stage.sky-twilight .stars-layer { opacity: 0.55; }
+    .tower-stage.sky-space .stars-layer { opacity: 1; }
+
+    .star-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #FFF9C4;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #FFF59D;
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.7); opacity: 0.45; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .tower-scroll {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tower-scroll::-webkit-scrollbar { display: none; }
+
+    .tower-world {
+      position: relative;
+      min-height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-top: 86px;
+    }
+
+    .skin-pill {
+      position: absolute;
+      top: 9px;
+      left: 10px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 253, 248, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 3px 10px rgba(54, 46, 40, 0.1);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      max-width: 66%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scroll-top-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 12;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--sky);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 var(--sky-dark), 0 4px 12px rgba(43, 130, 204, 0.3);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .scroll-top-pill.hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+
+    .tower-roof-wrap {
+      position: relative;
+      width: 216px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 6;
+      margin-bottom: -4px;
+    }
+
+    .mascot-bubble {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--cream-border);
+      box-shadow: 0 3px 8px rgba(54, 46, 40, 0.12);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 15;
+    }
+    .mascot-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    .mascot-svg {
+      width: 64px;
+      height: 58px;
+      filter: drop-shadow(0 3px 3px rgba(54, 46, 40, 0.14));
+      transform-origin: bottom center;
+    }
+    .mascot-svg.cheer { animation: mascotJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .mascot-svg.oops { animation: gentleWiggle 0.42s ease; }
+
+    @keyframes mascotJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      25% { transform: translateY(-14px) scale(0.94, 1.08); }
+      55% { transform: translateY(0) scale(1.08, 0.92); }
+      75% { transform: translateY(-6px) scale(0.98, 1.03); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    .tower-floors {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      width: 216px;
+      position: relative;
+      z-index: 5;
+      margin-bottom: -8px;
+    }
+
+    .floor-unit {
+      position: relative;
+      width: 204px;
+      height: 54px;
+      margin-bottom: -6px;
+      transform-origin: bottom center;
+    }
+    .floor-unit svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .floor-unit.drop-in { animation: floorDrop 0.48s cubic-bezier(0.22, 1.25, 0.36, 1) forwards; }
+
+    @keyframes floorDrop {
+      0% { opacity: 0; transform: translateY(-48px) scale(0.86, 1.14); }
+      55% { opacity: 1; transform: translateY(2px) scale(1.07, 0.88); }
+      78% { transform: translateY(-3px) scale(0.98, 1.04); }
+      100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+    }
+
+    .floor-pop-tag {
+      position: absolute;
+      right: -42px;
+      top: 6px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: var(--mint);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 2px 0 var(--mint-dark);
+      pointer-events: none;
+      animation: floatUpFade 0.95s ease-out forwards;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(8px) scale(0.7); }
+      25% { opacity: 1; transform: translateY(-6px) scale(1.08); }
+      100% { opacity: 0; transform: translateY(-34px) scale(0.95); }
+    }
+
+    .tower-ground {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 3;
+      flex-shrink: 0;
+    }
+
+    .ground-lobby { position: relative; z-index: 5; width: 214px; height: 50px; margin-bottom: -14px; }
+
+    .ground-hill {
+      width: 100%;
+      height: 36px;
+      background: linear-gradient(180deg, #96E099 0%, #6EC87A 100%);
+      border-top: 4px solid #B6EEB4;
+      border-radius: 50% 50% 0 0 / 24px 24px 0 0;
+      position: relative;
+      z-index: 4;
+    }
+
+    .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 18; }
+
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      animation: confettiBurst 0.9s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+    }
+
+    @keyframes confettiBurst {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); }
+    }
+
+    /* ==================== MATH INTERACTION DOCK (KEYPAD ONLY) ==================== */
+    .math-dock {
+      position: relative;
+      z-index: 20;
+      background: var(--cream-bg);
+      border-top: 3px solid var(--cream-border);
+      border-radius: 24px 24px 0 0;
+      margin-top: -14px;
+      padding: 10px 14px max(14px, env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 24px rgba(54, 46, 40, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .question-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--honey-light);
+      border: 1.5px solid #F6CF75;
+      font-size: 12px;
+      font-weight: 900;
+      color: #9A5E00;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .streak-pill.bump { transform: scale(1.16); }
+
+    .feedback-msg {
+      flex: 1;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .feedback-msg.good { color: var(--mint-dark); }
+    .feedback-msg.try-again { color: var(--coral-dark); }
+
+    .btn-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-body);
+    }
+    .btn-hint.active { background: var(--honey-light); border-color: var(--honey); color: #8C5600; }
+
+    .equation-box {
+      background: var(--cream-soft);
+      border: 2.5px solid var(--cream-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .equation-box.correct-flash { background: var(--mint-light); border-color: var(--mint); }
+    .equation-box.wrong-shake { background: var(--coral-light); border-color: var(--coral); animation: gentleWiggle 0.38s ease; }
+
+    .equation-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-dark);
+    }
+
+    .eq-op { color: var(--coral); }
+    .eq-op.op-add { color: var(--mint-dark); }
+    .eq-op.op-sub { color: var(--coral); }
+
+    .eq-blank {
+      min-width: 68px;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2.5px dashed #CFC3AC;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sky-dark);
+      font-size: 34px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .eq-blank.filled { border-style: solid; border-color: var(--sky); background: var(--sky-light); }
+    .eq-blank.solved { border-style: solid; border-color: var(--mint); background: #FFFFFF; color: var(--mint-dark); }
+
+    .hint-tray {
+      width: 100%;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1.5px dashed var(--cream-border);
+    }
+    .hint-tray.visible { display: flex; }
+
+    .dot-group {
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 5), 10px);
+      gap: 4px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--cream-border);
+      border-radius: 10px;
+      padding: 5px 7px;
+      justify-content: center;
+    }
+
+    .count-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .count-dot.a { background: var(--sky); }
+    .count-dot.b { background: var(--coral); }
+    .count-dot.crossed { background: #E2DCD2; position: relative; opacity: 0.55; }
+    .count-dot.crossed::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: -1px;
+      width: 12px;
+      height: 2px;
+      background: var(--coral-dark);
+      transform: rotate(-35deg);
+    }
+
+    .dot-op-symbol { font-size: 15px; font-weight: 900; color: var(--ink-muted); }
+
+    /* Tactile Numeric Keypad */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      height: 48px;
+      border-radius: 15px;
+      background: #FFFFFF;
+      border: 2px solid #E1D7C6;
+      box-shadow: 0 4px 0 #D2C5AE;
+      font-size: 23px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .key-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #D2C5AE; }
+    .key-btn.key-del {
+      background: var(--coral-light);
+      border-color: #F5B8AC;
+      box-shadow: 0 4px 0 #E09A8D;
+      color: var(--coral-dark);
+      font-size: 18px;
+    }
+    .key-btn.key-submit {
+      grid-column: span 4;
+      height: 50px;
+      background: linear-gradient(180deg, #47CA8A 0%, #31B575 100%);
+      border-color: var(--mint-dark);
+      box-shadow: 0 5px 0 var(--mint-dark);
+      color: #FFFFFF;
+      font-size: 19px;
+      letter-spacing: 0.04em;
+    }
+    .key-btn.key-submit:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--mint-dark); }
+
+    @keyframes gentleWiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(45, 40, 36, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 86dvh;
+      background: var(--cream-bg);
+      border: 3px solid #FFFFFF;
+      border-radius: 28px;
+      box-shadow: 0 18px 44px rgba(36, 30, 24, 0.26);
+      padding: 20px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      transform: scale(0.9) translateY(14px);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow-y: auto;
+    }
+    .modal-backdrop.open .modal-card { transform: scale(1) translateY(0); }
+
+    .modal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--honey-light);
+      border: 2px solid var(--honey);
+      color: #8A5400;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .modal-title { margin: 0; font-size: 24px; font-weight: 900; color: var(--ink-dark); line-height: 1.2; }
+    .modal-desc { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink-body); line-height: 1.45; }
+
+    .unlock-preview-stage {
+      width: 100%;
+      padding: 18px 12px 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #D5F2FF 0%, #F2FBFF 100%);
+      border: 2.5px solid #BFE5FA;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .unlock-floor-preview { width: 224px; height: 60px; animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .unlock-floor-preview svg { width: 100%; height: 100%; overflow: visible; }
+
+    .btn-modal-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #47CA8A 0%, #31B575 100%);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 var(--mint-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-modal-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--mint-dark); }
+
+    .btn-modal-secondary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      box-shadow: 0 3px 0 var(--cream-shadow);
+      color: var(--ink-body);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .btn-modal-secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cream-shadow); }
+
+    .gallery-card { max-height: 84dvh; text-align: left; align-items: stretch; padding: 16px; }
+    .gallery-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gallery-header h2 { margin: 0; font-size: 19px; font-weight: 900; }
+
+    .btn-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink-body);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .btn-auto-skin {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--sky-light);
+      border: 1.5px solid var(--sky);
+      color: var(--sky-dark);
+      font-size: 11.5px;
+      font-weight: 900;
+    }
+    .btn-auto-skin.active { background: var(--sky); color: #FFFFFF; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; overflow-y: auto; padding: 2px 2px 8px; }
+
+    .skin-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 9px 7px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 2px solid var(--cream-border);
+      box-shadow: 0 3px 0 var(--cream-shadow);
+      text-align: center;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .skin-item:active:not(.locked) { transform: translateY(2px); }
+    .skin-item.selected { background: var(--mint-light); border-color: var(--mint); box-shadow: 0 3px 0 var(--mint-dark); }
+    .skin-item.locked { background: #F4EFE6; border-style: dashed; box-shadow: none; opacity: 0.72; cursor: default; }
+
+    .skin-thumb { width: 124px; height: 36px; display: flex; align-items: center; justify-content: center; }
+    .skin-thumb svg { width: 100%; height: 100%; overflow: visible; }
+    .skin-name { font-size: 12.5px; font-weight: 900; color: var(--ink-dark); line-height: 1.2; }
+    .skin-floor-req { font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+
+    /* Switch Mode Modal */
+    .switch-card { align-items: stretch; text-align: left; padding: 18px 16px; gap: 14px; }
+    .switch-note { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); margin: -6px 0 0; }
+
+    /* Victory Stats & Star Breakdown */
+    .victory-stats { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      border-radius: 16px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .stat-box.star-1 { background: var(--mint-light); border-color: #9EE0BF; }
+    .stat-box.star-2 { background: var(--sky-light); border-color: #A6D5FA; }
+    .stat-box.star-3 { background: var(--coral-light); border-color: #F7B7A9; }
+    .stat-stars { font-size: 11px; color: #E5A016; line-height: 1; }
+    .stat-val { font-size: 19px; font-weight: 900; color: var(--ink-dark); font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+    .victory-actions { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+
+    @media (max-height: 690px) {
+      .equation-row { font-size: 32px; }
+      .eq-blank { height: 40px; min-width: 58px; font-size: 28px; }
+      .key-btn { height: 40px; font-size: 20px; }
+      .key-btn.key-submit { height: 42px; font-size: 17px; }
+      .math-dock { padding: 8px 12px 10px; gap: 6px; }
+      .hero-scene { height: 92px; }
+      .game-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== HOME / SETUP SCREEN ==================== -->
+    <main id="setupScreen" class="screen setup-screen" aria-label="遊戲設定">
+      <header class="setup-hero">
+        <svg class="hero-scene" viewBox="0 0 280 112" aria-hidden="true">
+          <circle cx="238" cy="28" r="18" fill="#FFE07D" />
+          <circle cx="238" cy="28" r="12" fill="#FFD04D" />
+          <g fill="#FFFFFF" opacity="0.92">
+            <rect x="18" y="24" width="48" height="16" rx="8" />
+            <circle cx="32" cy="24" r="10" />
+            <circle cx="48" cy="22" r="12" />
+            <rect x="188" y="48" width="44" height="14" rx="7" />
+            <circle cx="202" cy="48" r="9" />
+            <circle cx="216" cy="47" r="10" />
+          </g>
+          <g transform="translate(88, 18)">
+            <path d="M52 2 L55 8 L61 9 L56 13 L57 19 L52 16 L47 19 L48 13 L43 9 L49 8 Z" fill="#FFB830" />
+            <rect x="14" y="22" width="76" height="22" rx="6" fill="#FFD1DC" stroke="#E598AC" stroke-width="2" />
+            <path d="M12 24 Q22 30 32 24 Q42 30 52 24 Q62 30 72 24 Q82 30 92 24" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" />
+            <circle cx="34" cy="35" r="5" fill="#FFFDF8" stroke="#E598AC" stroke-width="1.8" />
+            <circle cx="52" cy="35" r="5" fill="#FFFDF8" stroke="#E598AC" stroke-width="1.8" />
+            <circle cx="70" cy="35" r="5" fill="#FFFDF8" stroke="#E598AC" stroke-width="1.8" />
+            <rect x="12" y="44" width="80" height="22" rx="5" fill="#B8F0D8" stroke="#5CC49A" stroke-width="2" />
+            <rect x="24" y="50" width="14" height="11" rx="3" fill="#FFFDF8" stroke="#5CC49A" stroke-width="1.8" />
+            <rect x="45" y="50" width="14" height="11" rx="3" fill="#FFFDF8" stroke="#5CC49A" stroke-width="1.8" />
+            <rect x="66" y="50" width="14" height="11" rx="3" fill="#FFFDF8" stroke="#5CC49A" stroke-width="1.8" />
+            <rect x="10" y="66" width="84" height="24" rx="5" fill="#FFF0CF" stroke="#E0B66B" stroke-width="2" />
+            <path d="M43 90 L43 76 A9 9 0 0 1 61 76 L61 90 Z" fill="#E69B56" stroke="#BA7234" stroke-width="1.8" />
+            <rect x="20" y="73" width="14" height="10" rx="3" fill="#BCE8FF" stroke="#E0B66B" stroke-width="1.8" />
+            <rect x="70" y="73" width="14" height="10" rx="3" fill="#BCE8FF" stroke="#E0B66B" stroke-width="1.8" />
+          </g>
+          <path d="M0 112 Q140 84 280 112 Z" fill="#8CDD93" />
+          <circle cx="52" cy="102" r="4" fill="#FF92A9" />
+          <circle cx="222" cy="103" r="4" fill="#FFD15C" />
+        </svg>
+        <h1 class="game-title">小小建築師蓋大樓</h1>
+        <p class="game-subtitle">答對一題蓋一層樓・每五層研發新外觀・挑戰 100 層！</p>
+      </header>
+
+      <section id="resumeCard" class="resume-card hidden" aria-label="繼續上次進度">
+        <div class="resume-info">
+          <div class="resume-title" id="resumeTitle">上次蓋到第 0 層囉！</div>
+          <div class="resume-meta" id="resumeMeta">★ 0題・★★ 0題・★★★ 0題</div>
+        </div>
+        <button type="button" id="btnResume" class="btn-resume">繼續蓋樓</button>
+      </section>
+
+      <section class="setup-card" aria-label="選擇練習難度與題型">
+        <div class="option-group">
+          <div class="option-label">
+            <span class="option-badge">1</span>
+            <span>選擇數字難度（遊戲中可隨時切換）</span>
+          </div>
+          <div class="choice-row" id="rangeGroup" role="radiogroup" aria-label="數字難度">
+            <button type="button" id="range10" class="select-tile active" data-value="10" data-theme="mint" aria-pressed="true">
+              <span class="tile-stars" aria-label="一星">★</span>
+              <span class="tile-main">1–10</span>
+              <span class="tile-sub">一星・基礎</span>
+            </button>
+            <button type="button" id="range20" class="select-tile" data-value="20" data-theme="sky" aria-pressed="false">
+              <span class="tile-stars" aria-label="二星">★★</span>
+              <span class="tile-main">1–20</span>
+              <span class="tile-sub">二星・進退位</span>
+            </button>
+            <button type="button" id="range30" class="select-tile" data-value="30" data-theme="coral" aria-pressed="false">
+              <span class="tile-stars" aria-label="三星">★★★</span>
+              <span class="tile-main">1–30</span>
+              <span class="tile-sub">三星・小達人</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label">
+            <span class="option-badge">2</span>
+            <span>選擇加法或減法</span>
+          </div>
+          <div class="choice-row" id="opGroup" role="radiogroup" aria-label="運算方式">
+            <button type="button" id="opAdd" class="select-tile active" data-value="add" data-theme="mint" aria-pressed="true">
+              <span class="tile-main">＋ 加法</span>
+              <span class="tile-sub">合起來多少</span>
+            </button>
+            <button type="button" id="opSub" class="select-tile" data-value="sub" data-theme="coral" aria-pressed="false">
+              <span class="tile-main">－ 減法</span>
+              <span class="tile-sub">剩下多少</span>
+            </button>
+            <button type="button" id="opMix" class="select-tile" data-value="mix" data-theme="honey" aria-pressed="false">
+              <span class="tile-main">± 綜合</span>
+              <span class="tile-sub">加減隨機</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="btnStartNew" class="btn-primary-big">
+          <span>🏗️</span>
+          <span>開始蓋新大樓！</span>
+        </button>
+      </section>
+
+      <div class="setup-tip-row">
+        <span class="setup-tip-pill">⌨️ 數字鍵盤直接算</span>
+        <span class="setup-tip-pill">🎨 20 款可愛外觀</span>
+        <span class="setup-tip-pill">🔄 中途隨時換難度</span>
+      </div>
+    </main>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="gameScreen" class="screen game-screen hidden" aria-label="蓋大樓遊戲畫面">
+      <header class="game-hud">
+        <button type="button" id="btnHome" class="hud-icon-btn" aria-label="回首頁設定" title="回首頁">🏠</button>
+
+        <div class="hud-center">
+          <div class="hud-floor-line">
+            <span class="hud-floor-num" id="hudFloorNum">0 層</span>
+            <span class="hud-floor-total">/ 100</span>
+            <button type="button" id="btnSwitchMode" class="hud-op-btn" aria-label="切換難度與加減法" title="點我切換難度或加減法">
+              <span id="hudOpLabel">＋ 加法</span>
+              <span>▾</span>
+            </button>
+          </div>
+          <div class="rd-progress-bar" aria-label="下一款外觀研發進度">
+            <span class="rd-label" id="rdLabel">距5F新外觀</span>
+            <div class="rd-pips" id="rdPips">
+              <span class="rd-pip"></span>
+              <span class="rd-pip"></span>
+              <span class="rd-pip"></span>
+              <span class="rd-pip"></span>
+              <span class="rd-pip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right-group">
+          <button type="button" id="btnGallery" class="hud-icon-btn has-badge" aria-label="外觀研發圖鑑" title="外觀圖鑑">
+            <span>🎨</span>
+            <span class="hud-badge-count" id="galleryBadge">0</span>
+          </button>
+          <button type="button" id="btnSound" class="hud-icon-btn" aria-label="開關音效" title="開關音效">🔊</button>
+        </div>
+      </header>
+
+      <!-- Per-Difficulty Star Counter & 1-Tap Mid-Game Difficulty Switcher -->
+      <nav class="diff-tracker-bar" id="diffTrackerBar" aria-label="各難度完成題數與中途切換">
+        <button type="button" id="diffPill10" class="diff-pill active" data-range="10" aria-pressed="true" title="點選切換為一星 1–10">
+          <span class="diff-pill-left">
+            <span class="diff-pill-stars">★</span>
+            <span class="diff-pill-range">1–10</span>
+          </span>
+          <span class="diff-pill-count" id="count10">0題</span>
+        </button>
+        <button type="button" id="diffPill20" class="diff-pill" data-range="20" aria-pressed="false" title="點選切換為二星 1–20">
+          <span class="diff-pill-left">
+            <span class="diff-pill-stars">★★</span>
+            <span class="diff-pill-range">1–20</span>
+          </span>
+          <span class="diff-pill-count" id="count20">0題</span>
+        </button>
+        <button type="button" id="diffPill30" class="diff-pill" data-range="30" aria-pressed="false" title="點選切換為三星 1–30">
+          <span class="diff-pill-left">
+            <span class="diff-pill-stars">★★★</span>
+            <span class="diff-pill-range">1–30</span>
+          </span>
+          <span class="diff-pill-count" id="count30">0題</span>
+        </button>
+      </nav>
+
+      <!-- Scenic Tower Stage -->
+      <div id="towerStage" class="tower-stage sky-meadow">
+        <div class="sky-decor" aria-hidden="true">
+          <div class="stars-layer" id="starsLayer"></div>
+          <svg class="sky-celestial" id="skyCelestial" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="19" fill="#FFE68C" opacity="0.55" />
+            <circle cx="30" cy="30" r="13" fill="#FFD14D" />
+          </svg>
+          <svg class="cloud cloud-1" viewBox="0 0 90 40">
+            <path d="M18 34 H72 A11 11 0 0 0 72 14 A15 15 0 0 0 44 10 A13 13 0 0 0 19 16 A9 9 0 0 0 18 34 Z" fill="#FFFFFF" />
+          </svg>
+          <svg class="cloud cloud-2" viewBox="0 0 90 40">
+            <path d="M20 34 H70 A10 10 0 0 0 70 15 A14 14 0 0 0 44 11 A12 12 0 0 0 21 17 A8 8 0 0 0 20 34 Z" fill="#FFFFFF" />
+          </svg>
+          <svg class="cloud cloud-3" viewBox="0 0 90 40">
+            <path d="M16 34 H74 A11 11 0 0 0 74 14 A15 15 0 0 0 46 9 A13 13 0 0 0 18 16 A9 9 0 0 0 16 34 Z" fill="#FFFFFF" />
+          </svg>
+        </div>
+
+        <div class="skin-pill" id="activeSkinPill">🏡 陽光原木小屋</div>
+        <button type="button" id="btnScrollTop" class="scroll-top-pill hidden">⬆️ 回到頂樓</button>
+        <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+        <div class="tower-scroll" id="towerScroll">
+          <div class="tower-world" id="towerWorld">
+            <div class="tower-roof-wrap" id="towerRoofWrap">
+              <div class="mascot-bubble" id="mascotBubble">準備蓋大樓！</div>
+              <svg class="mascot-svg" id="mascotSvg" viewBox="0 0 80 72" aria-label="小熊建築師">
+                <circle cx="24" cy="24" r="9" fill="#D49B6A" stroke="#8C5930" stroke-width="2.2" />
+                <circle cx="56" cy="24" r="9" fill="#D49B6A" stroke="#8C5930" stroke-width="2.2" />
+                <circle cx="24" cy="24" r="4.5" fill="#F2C8A2" />
+                <circle cx="56" cy="24" r="4.5" fill="#F2C8A2" />
+                <rect x="23" y="45" width="34" height="22" rx="11" fill="#4AA8F5" stroke="#2B74B5" stroke-width="2.2" />
+                <rect x="31" y="53" width="18" height="10" rx="4" fill="#FFF3B8" stroke="#D4A63B" stroke-width="1.6" />
+                <circle cx="21" cy="54" r="6" fill="#D49B6A" stroke="#8C5930" stroke-width="2" />
+                <circle cx="59" cy="54" r="6" fill="#D49B6A" stroke="#8C5930" stroke-width="2" />
+                <ellipse cx="40" cy="35" rx="19" ry="16" fill="#E3AD7E" stroke="#8C5930" stroke-width="2.2" />
+                <ellipse cx="40" cy="40" rx="8.5" ry="6.2" fill="#FFF4E4" />
+                <ellipse cx="40" cy="37.5" rx="3.2" ry="2.2" fill="#5A3921" />
+                <path id="mascotMouth" d="M36 41.5 Q40 45.2 44 41.5" fill="none" stroke="#5A3921" stroke-width="2" stroke-linecap="round" />
+                <circle cx="31.5" cy="34" r="2.5" fill="#3B2516" />
+                <circle cx="48.5" cy="34" r="2.5" fill="#3B2516" />
+                <circle cx="30.8" cy="33.2" r="0.9" fill="#FFFFFF" />
+                <circle cx="47.8" cy="33.2" r="0.9" fill="#FFFFFF" />
+                <ellipse cx="26.5" cy="39" rx="3.5" ry="2" fill="#FF9898" opacity="0.7" />
+                <ellipse cx="53.5" cy="39" rx="3.5" ry="2" fill="#FF9898" opacity="0.7" />
+                <path d="M21 26 A19 16 0 0 1 59 26 Z" fill="#FFD147" stroke="#C98D14" stroke-width="2.2" />
+                <rect x="17" y="24" width="46" height="5" rx="2.5" fill="#FFC024" stroke="#C98D14" stroke-width="2" />
+                <rect x="35" y="13" width="10" height="8" rx="3" fill="#FFF3B8" stroke="#C98D14" stroke-width="1.6" />
+              </svg>
+            </div>
+
+            <div class="tower-floors" id="towerFloors"></div>
+
+            <div class="tower-ground">
+              <svg class="ground-lobby" viewBox="0 0 214 50" aria-hidden="true">
+                <rect x="10" y="8" width="194" height="38" rx="7" fill="#FFF4DC" stroke="#D9B477" stroke-width="2.6" />
+                <rect x="6" y="4" width="202" height="9" rx="4.5" fill="#E8C282" stroke="#C29650" stroke-width="2" />
+                <path d="M90 46 L90 24 A17 17 0 0 1 124 24 L124 46 Z" fill="#E69B56" stroke="#A6652A" stroke-width="2.4" />
+                <line x1="107" y1="16" x2="107" y2="46" stroke="#A6652A" stroke-width="2" />
+                <circle cx="102" cy="33" r="2" fill="#FFE58A" />
+                <circle cx="112" cy="33" r="2" fill="#FFE58A" />
+                <circle cx="28" cy="38" r="10" fill="#6BCB77" stroke="#47A355" stroke-width="2" />
+                <circle cx="40" cy="40" r="8" fill="#82DB8C" stroke="#47A355" stroke-width="2" />
+                <circle cx="186" cy="38" r="10" fill="#6BCB77" stroke="#47A355" stroke-width="2" />
+                <circle cx="174" cy="40" r="8" fill="#82DB8C" stroke="#47A355" stroke-width="2" />
+                <circle cx="28" cy="35" r="2.5" fill="#FF8DA1" />
+                <circle cx="185" cy="35" r="2.5" fill="#FFD15C" />
+                <rect x="52" y="20" width="24" height="16" rx="5" fill="#BFEAFF" stroke="#D9B477" stroke-width="2" />
+                <rect x="138" y="20" width="24" height="16" rx="5" fill="#BFEAFF" stroke="#D9B477" stroke-width="2" />
+              </svg>
+              <div class="ground-hill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Math Control Dock (Numeric Keypad Only) -->
+      <section class="math-dock" aria-label="數學作答區">
+        <div class="question-header">
+          <div class="streak-pill" id="streakPill">⭐ 連對 0 題</div>
+          <div class="feedback-msg" id="feedbackMsg">輸入答案，答對蓋一層！</div>
+          <button type="button" id="btnHint" class="btn-hint" aria-pressed="false">💡 提示</button>
+        </div>
+
+        <div class="equation-box" id="equationBox">
+          <div class="equation-row" aria-live="polite">
+            <span id="eqNumA">3</span>
+            <span id="eqOp" class="eq-op op-add">＋</span>
+            <span id="eqNumB">4</span>
+            <span>＝</span>
+            <span id="eqBlank" class="eq-blank">?</span>
+          </div>
+          <div class="hint-tray" id="hintTray" aria-label="點點數數小幫手"></div>
+        </div>
+
+        <div class="keypad-grid" id="keypadGrid" aria-label="數字鍵盤">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn key-del" data-key="del" aria-label="退格">⌫</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-del" data-key="clear">清空</button>
+          <button type="button" class="key-btn key-submit" data-key="submit">🏗️ 確認蓋樓！</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== MID-GAME SWITCH DIFFICULTY / OP MODAL ==================== -->
+    <div id="switchModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="switchHeading">
+      <div class="modal-card switch-card">
+        <div class="gallery-header">
+          <h2 id="switchHeading">🔄 中途切換難度與題型</h2>
+          <button type="button" id="btnCloseSwitch" class="btn-close-x" aria-label="關閉切換視窗">✕</button>
+        </div>
+        <p class="switch-note">切換不會清除大樓高度與各難度完成題數喔！</p>
+
+        <div class="option-group">
+          <div class="option-label"><span>數字難度</span></div>
+          <div class="choice-row" id="modalRangeGroup" role="radiogroup" aria-label="中途切換數字難度">
+            <button type="button" class="select-tile" data-value="10" data-theme="mint">
+              <span class="tile-stars">★</span>
+              <span class="tile-main">1–10</span>
+              <span class="tile-sub" id="modalCount10">已完成 0 題</span>
+            </button>
+            <button type="button" class="select-tile" data-value="20" data-theme="sky">
+              <span class="tile-stars">★★</span>
+              <span class="tile-main">1–20</span>
+              <span class="tile-sub" id="modalCount20">已完成 0 題</span>
+            </button>
+            <button type="button" class="select-tile" data-value="30" data-theme="coral">
+              <span class="tile-stars">★★★</span>
+              <span class="tile-main">1–30</span>
+              <span class="tile-sub" id="modalCount30">已完成 0 題</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label"><span>加法或減法</span></div>
+          <div class="choice-row" id="modalOpGroup" role="radiogroup" aria-label="中途切換加減法">
+            <button type="button" class="select-tile" data-value="add" data-theme="mint">
+              <span class="tile-main">＋ 加法</span>
+              <span class="tile-sub">合起來</span>
+            </button>
+            <button type="button" class="select-tile" data-value="sub" data-theme="coral">
+              <span class="tile-main">－ 減法</span>
+              <span class="tile-sub">剩下多少</span>
+            </button>
+            <button type="button" class="select-tile" data-value="mix" data-theme="honey">
+              <span class="tile-main">± 綜合</span>
+              <span class="tile-sub">隨機出題</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="btnConfirmSwitch" class="btn-modal-primary">✨ 套用並繼續蓋樓！</button>
+      </div>
+    </div>
+
+    <!-- ==================== 5-FLOOR UNLOCK MODAL ==================== -->
+    <div id="unlockModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+      <div class="modal-card">
+        <div class="modal-tag" id="unlockTag">🎉 第 5 層達標・新外觀研發成功！</div>
+        <h2 class="modal-title" id="unlockTitle">奶油餅乾屋</h2>
+        <div class="unlock-preview-stage">
+          <div class="unlock-floor-preview" id="unlockFloorPreview"></div>
+        </div>
+        <p class="modal-desc" id="unlockDesc">香香脆脆的奶油餅乾外牆，連小鳥都想來咬一口！</p>
+        <button type="button" id="btnApplyUnlock" class="btn-modal-primary">✨ 馬上換上，繼續蓋樓！</button>
+      </div>
+    </div>
+
+    <!-- ==================== SKIN GALLERY MODAL ==================== -->
+    <div id="galleryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="galleryHeading">
+      <div class="modal-card gallery-card">
+        <div class="gallery-header">
+          <h2 id="galleryHeading">🎨 外觀研發圖鑑</h2>
+          <button type="button" id="btnCloseGallery" class="btn-close-x" aria-label="關閉圖鑑">✕</button>
+        </div>
+        <div class="gallery-sub">
+          <span id="galleryProgressText">已研發 0 / 20 款外觀</span>
+          <button type="button" id="btnAutoSkin" class="btn-auto-skin active">✨ 自動用最新</button>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 100-FLOOR VICTORY MODAL ==================== -->
+    <div id="victoryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victoryHeading">
+      <div class="modal-card">
+        <div class="modal-tag">👑 100 層夢幻大樓完工！</div>
+        <h2 class="modal-title" id="victoryHeading">太厲害了，超級建築師！</h2>
+        <div class="unlock-preview-stage" style="background: linear-gradient(180deg, #FFF5CC 0%, #FFFDF4 100%); border-color: #F7D47A;">
+          <div class="unlock-floor-preview" id="victoryCrownPreview"></div>
+        </div>
+        <p class="modal-desc">你一路蓋到第 100 層，研發出全部 20 款夢幻外觀，數學功力大進步！</p>
+
+        <!-- Per-difficulty star completion breakdown -->
+        <div class="victory-stats" aria-label="各難度完成題數">
+          <div class="stat-box star-1">
+            <span class="stat-stars">★</span>
+            <span class="stat-val" id="vicCount10">0 題</span>
+            <span class="stat-lbl">1–10 完成</span>
+          </div>
+          <div class="stat-box star-2">
+            <span class="stat-stars">★★</span>
+            <span class="stat-val" id="vicCount20">0 題</span>
+            <span class="stat-lbl">1–20 完成</span>
+          </div>
+          <div class="stat-box star-3">
+            <span class="stat-stars">★★★</span>
+            <span class="stat-val" id="vicCount30">0 題</span>
+            <span class="stat-lbl">1–30 完成</span>
+          </div>
+        </div>
+
+        <div class="victory-stats">
+          <div class="stat-box">
+            <span class="stat-val" id="statAccuracy">100%</span>
+            <span class="stat-lbl">答對率</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="statBestStreak">15</span>
+            <span class="stat-lbl">最高連對</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="statSkins">20/20</span>
+            <span class="stat-lbl">研發外觀</span>
+          </div>
+        </div>
+        <div class="victory-actions">
+          <button type="button" id="btnAdmireTower" class="btn-modal-primary">🔭 欣賞我的 100 層大樓</button>
+          <button type="button" id="btnPlayAgain" class="btn-modal-secondary">🔄 重新蓋一棟大樓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const MAX_FLOORS = 100;
+      const STORAGE_KEY = 'math_tower_v2_save';
+
+      const STAR_MAP = { 10: '★', 20: '★★', 30: '★★★' };
+
+      const SKINS = [
+        { id: 0, unlockAt: 0, name: '陽光原木小屋', icon: '🏡', desc: '溫暖的原木與奶油牆面，小小建築師的起點！', wall: '#FFF0D2', border: '#D9AE6C', roof: '#EBBF7A', win: '#BFEAFF', accent: '#FF9882', motif: 'wood' },
+        { id: 1, unlockAt: 5, name: '奶油餅乾屋', icon: '🍪', desc: '香甜酥脆的餅乾牆配上白色糖霜屋簷，好可愛！', wall: '#F7D8A8', border: '#C99352', roof: '#FFFDF8', win: '#FFF5DB', accent: '#9E6235', motif: 'cookie' },
+        { id: 2, unlockAt: 10, name: '草莓蛋糕坊', icon: '🍓', desc: '粉嫩草莓鮮奶油外牆，還有條紋甜點遮雨棚！', wall: '#FFD6E0', border: '#E58FA5', roof: '#FFFDF9', win: '#FFF9FB', accent: '#FF6B8B', motif: 'strawberry' },
+        { id: 3, unlockAt: 15, name: '薄荷冰淇淋店', icon: '🍦', desc: '清涼的薄荷綠配圓滾滾遮陽棚，夏天最消暑！', wall: '#C3F2DF', border: '#57BA93', roof: '#98E6C8', win: '#FFFFFF', accent: '#FF9EB5', motif: 'mint' },
+        { id: 4, unlockAt: 20, name: '檸檬汽水閣', icon: '🍋', desc: '亮晶晶的檸檬黃與泡泡圓窗，清爽又有元氣！', wall: '#FFF1A8', border: '#DFB63A', roof: '#FFE066', win: '#E8FAFF', accent: '#62C78E', motif: 'lemon' },
+        { id: 5, unlockAt: 25, name: '蜂蜜小熊館', icon: '🍯', desc: '暖呼呼的蜂蜜金配上小熊造型窗，甜蜜滿分！', wall: '#FFE0A3', border: '#D49438', roof: '#F7B94B', win: '#FFF7E0', accent: '#9E5E24', motif: 'bear' },
+        { id: 6, unlockAt: 30, name: '櫻花和菓子屋', icon: '🌸', desc: '粉櫻花瓣與小小紅燈籠，吹來春天的微風！', wall: '#FFE4EC', border: '#D98CA3', roof: '#E67A98', win: '#FFFBF2', accent: '#FF6F8F', motif: 'sakura' },
+        { id: 7, unlockAt: 35, name: '森林樹屋露台', icon: '🌿', desc: '綠意滿滿的木頭樹屋，小葉子沿著窗邊探出頭！', wall: '#D8F2C9', border: '#6EA85C', roof: '#8CC973', win: '#FFF8E6', accent: '#B87D4B', motif: 'forest' },
+        { id: 8, unlockAt: 40, name: '海洋貝殼館', icon: '🐚', desc: '蔚藍海水波浪邊與船艙圓窗，聽得到海浪聲喔！', wall: '#C2ECFF', border: '#55A9DB', roof: '#7CCDF7', win: '#FFFDF7', accent: '#FF8A75', motif: 'ocean' },
+        { id: 9, unlockAt: 45, name: '彩虹積木工坊', icon: '🧱', desc: '五彩繽紛的快樂積木與小彩旗，越蓋越開心！', wall: '#FFF4DE', border: '#E0A458', roof: '#FF9478', win: '#BCE8FF', accent: '#53C28B', motif: 'blocks' },
+        { id: 10, unlockAt: 50, name: '雲朵棉花糖屋', icon: '☁️', desc: '蓋到一半 50 層囉！軟綿綿的雲朵圍繞著大樓！', wall: '#EBF8FF', border: '#8AC5EB', roof: '#FFFFFF', win: '#FFFDF8', accent: '#FFD05B', motif: 'cloud' },
+        { id: 11, unlockAt: 55, name: '玻璃溫室花園', icon: '🌷', desc: '透亮的大拱窗裡面種滿鬱金香，陽光灑進來！', wall: '#E2F7F0', border: '#5BB59D', roof: '#98DECA', win: '#F2FCFF', accent: '#FF7FA0', motif: 'greenhouse' },
+        { id: 12, unlockAt: 60, name: '橘子夕陽畫室', icon: '🎨', desc: '暖橘色的夕陽磁磚外牆，每一扇窗都是一幅畫！', wall: '#FFD8B8', border: '#E08A54', roof: '#FFAE78', win: '#FFF6E0', accent: '#5CA9EB', motif: 'sunset' },
+        { id: 13, unlockAt: 65, name: '貓咪咖啡廳', icon: '🐱', desc: '可愛貓耳窗框裡有小貓偷看你算數學喔！', wall: '#FFF0DB', border: '#C99A6B', roof: '#E6B383', win: '#FFFDF8', accent: '#8C6239', motif: 'cat' },
+        { id: 14, unlockAt: 70, name: '音樂風車琴房', icon: '🎵', desc: '叮叮咚咚的音符欄杆，伴隨你的答題好節奏！', wall: '#E2E6FF', border: '#8793E0', roof: '#A6B0F2', win: '#FFFDF8', accent: '#FF85A1', motif: 'music' },
+        { id: 15, unlockAt: 75, name: '魔法水晶塔樓', icon: '💎', desc: '閃亮亮的粉紫水晶切面，像童話裡的魔法城堡！', wall: '#EFE0FF', border: '#A882DB', roof: '#C9A8F5', win: '#FFF7FF', accent: '#5CD6D6', motif: 'crystal' },
+        { id: 16, unlockAt: 80, name: '糖果熱氣球站', icon: '🎈', desc: '飛得好高呀！五彩條紋停機坪迎接熱氣球！', wall: '#FFE6EE', border: '#E082A0', roof: '#FF9BB8', win: '#E8F7FF', accent: '#5BC0EB', motif: 'balloon' },
+        { id: 17, unlockAt: 85, name: '星光天文台', icon: '🔭', desc: '金色圓頂與星星窗格，準備好一起看星星了嗎？', wall: '#D8E3FF', border: '#6A82C9', roof: '#8EA5E8', win: '#FFF8C9', accent: '#FFCA4B', motif: 'observatory' },
+        { id: 18, unlockAt: 90, name: '月亮夢境閣樓', icon: '🌙', desc: '彎彎月亮窗與珍珠小燈，離 100 層只剩最後衝刺！', wall: '#E6DCFF', border: '#8A78C9', roof: '#B0A0EB', win: '#FFF7BF', accent: '#FFD257', motif: 'moon' },
+        { id: 19, unlockAt: 95, name: '太空火箭基地', icon: '🚀', desc: '帥氣的太空艙發射站，最後 5 層準備點火升空！', wall: '#F2F6FC', border: '#6A89B8', roof: '#FF7D6B', win: '#9CEBFF', accent: '#FFB830', motif: 'rocket' },
+        { id: 20, unlockAt: 100, name: '彩虹星願皇冠頂', icon: '👑', desc: '100 層終極夢幻外觀！閃耀彩虹與金色皇冠為你加冕！', wall: '#FFF5C2', border: '#E0A824', roof: '#FFD04D', win: '#FFFFFF', accent: '#FF7597', motif: 'crown' }
+      ];
+
+      function renderFloorSVG(skinId, floorNumber) {
+        const s = SKINS[skinId] || SKINS[0];
+        let details = '';
+
+        switch (s.motif) {
+          case 'wood':
+            details = `<rect x="24" y="18" width="26" height="22" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><line x1="37" y1="18" x2="37" y2="40" stroke="${s.border}" stroke-width="1.8"/><rect x="89" y="18" width="26" height="22" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><line x1="102" y1="18" x2="102" y2="40" stroke="${s.border}" stroke-width="1.8"/><rect x="154" y="18" width="26" height="22" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><rect x="22" y="38" width="30" height="6" rx="3" fill="${s.accent}"/><circle cx="30" cy="36" r="3" fill="#70C97A"/><circle cx="43" cy="36" r="3" fill="#FFD15C"/>`;
+            break;
+          case 'cookie':
+            details = `<path d="M10 12 Q22 20 34 12 Q46 20 58 12 Q70 20 82 12 Q94 20 106 12 Q118 20 130 12 Q142 20 154 12 Q166 20 178 12 Q190 20 194 12" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><circle cx="38" cy="31" r="10" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><circle cx="102" cy="31" r="10" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><circle cx="166" cy="31" r="10" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><circle cx="68" cy="26" r="2.6" fill="${s.accent}"/><circle cx="74" cy="38" r="2.2" fill="${s.accent}"/><circle cx="132" cy="35" r="2.6" fill="${s.accent}"/><circle cx="138" cy="24" r="2.2" fill="${s.accent}"/>`;
+            break;
+          case 'strawberry':
+            details = `<g><path d="M10 11 H194 L190 21 Q180 26 170 21 Q160 26 150 21 Q140 26 130 21 Q120 26 110 21 Q100 26 90 21 Q80 26 70 21 Q60 26 50 21 Q40 26 30 21 Q20 26 14 21 Z" fill="#FFFFFF" stroke="${s.border}" stroke-width="1.5"/><circle cx="40" cy="14" r="4" fill="${s.accent}"/><circle cx="102" cy="14" r="4" fill="${s.accent}"/><circle cx="164" cy="14" r="4" fill="${s.accent}"/></g><rect x="28" y="26" width="28" height="19" rx="9" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><rect x="88" y="26" width="28" height="19" rx="9" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><rect x="148" y="26" width="28" height="19" rx="9" fill="${s.win}" stroke="${s.border}" stroke-width="2"/>`;
+            break;
+          case 'mint':
+            details = `<g stroke="${s.border}" stroke-width="1.4"><rect x="14" y="10" width="22" height="11" rx="4" fill="#FFFFFF"/><rect x="36" y="10" width="22" height="11" rx="4" fill="${s.accent}"/><rect x="58" y="10" width="22" height="11" rx="4" fill="#FFFFFF"/><rect x="80" y="10" width="22" height="11" rx="4" fill="${s.accent}"/><rect x="102" y="10" width="22" height="11" rx="4" fill="#FFFFFF"/><rect x="124" y="10" width="22" height="11" rx="4" fill="${s.accent}"/><rect x="146" y="10" width="22" height="11" rx="4" fill="#FFFFFF"/><rect x="168" y="10" width="22" height="11" rx="4" fill="${s.accent}"/></g><rect x="26" y="26" width="32" height="19" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><rect x="86" y="26" width="32" height="19" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><rect x="146" y="26" width="32" height="19" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2"/>`;
+            break;
+          case 'lemon':
+            details = `<circle cx="38" cy="30" r="11" fill="${s.win}" stroke="${s.border}" stroke-width="2.4"/><circle cx="80" cy="30" r="11" fill="${s.win}" stroke="${s.border}" stroke-width="2.4"/><circle cx="124" cy="30" r="11" fill="${s.win}" stroke="${s.border}" stroke-width="2.4"/><circle cx="166" cy="30" r="11" fill="${s.win}" stroke="${s.border}" stroke-width="2.4"/><circle cx="34" cy="26" r="2.6" fill="#FFFFFF"/><circle cx="76" cy="26" r="2.6" fill="#FFFFFF"/><circle cx="120" cy="26" r="2.6" fill="#FFFFFF"/><circle cx="162" cy="26" r="2.6" fill="#FFFFFF"/><ellipse cx="102" cy="14" rx="7" ry="4" fill="${s.accent}"/>`;
+            break;
+          case 'bear':
+            details = `<g stroke="${s.border}" stroke-width="2"><circle cx="30" cy="20" r="5" fill="${s.accent}"/><circle cx="50" cy="20" r="5" fill="${s.accent}"/><circle cx="40" cy="30" r="11" fill="${s.win}"/><circle cx="92" cy="20" r="5" fill="${s.accent}"/><circle cx="112" cy="20" r="5" fill="${s.accent}"/><circle cx="102" cy="30" r="11" fill="${s.win}"/><circle cx="154" cy="20" r="5" fill="${s.accent}"/><circle cx="174" cy="20" r="5" fill="${s.accent}"/><circle cx="164" cy="30" r="11" fill="${s.win}"/></g><circle cx="102" cy="31" r="3" fill="${s.accent}"/>`;
+            break;
+          case 'sakura':
+            details = `<path d="M4 14 Q102 4 200 14 L194 20 H10 Z" fill="${s.roof}" stroke="${s.border}" stroke-width="1.8"/><rect x="28" y="23" width="32" height="22" rx="4" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><line x1="44" y1="23" x2="44" y2="45" stroke="${s.border}" stroke-width="1.5"/><line x1="28" y1="34" x2="60" y2="34" stroke="${s.border}" stroke-width="1.5"/><rect x="86" y="23" width="32" height="22" rx="4" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><line x1="102" y1="23" x2="102" y2="45" stroke="${s.border}" stroke-width="1.5"/><rect x="144" y="23" width="32" height="22" rx="4" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><line x1="160" y1="23" x2="160" y2="45" stroke="${s.border}" stroke-width="1.5"/><ellipse cx="73" cy="27" rx="5.5" ry="7.5" fill="${s.accent}" stroke="#C94B69" stroke-width="1.4"/><ellipse cx="131" cy="27" rx="5.5" ry="7.5" fill="${s.accent}" stroke="#C94B69" stroke-width="1.4"/>`;
+            break;
+          case 'forest':
+            details = `<rect x="16" y="13" width="8" height="36" fill="${s.accent}" opacity="0.75"/><rect x="180" y="13" width="8" height="36" fill="${s.accent}" opacity="0.75"/><path d="M36 45 V28 A12 12 0 0 1 60 28 V45 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><path d="M90 45 V28 A12 12 0 0 1 114 28 V45 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><path d="M144 45 V28 A12 12 0 0 1 168 28 V45 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><circle cx="24" cy="14" r="6" fill="#63BA68"/><circle cx="34" cy="17" r="5" fill="#82D682"/><circle cx="176" cy="15" r="6" fill="#63BA68"/><circle cx="166" cy="18" r="5" fill="#82D682"/>`;
+            break;
+          case 'ocean':
+            details = `<path d="M10 15 Q26 22 42 15 Q58 22 74 15 Q90 22 106 15 Q122 22 138 15 Q154 22 170 15 Q186 22 194 15" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/><circle cx="44" cy="32" r="10.5" fill="${s.win}" stroke="${s.border}" stroke-width="2.6"/><circle cx="102" cy="32" r="10.5" fill="${s.win}" stroke="${s.border}" stroke-width="2.6"/><circle cx="160" cy="32" r="10.5" fill="${s.win}" stroke="${s.border}" stroke-width="2.6"/><circle cx="44" cy="32" r="5.5" fill="#9CE0FF"/><circle cx="102" cy="32" r="5.5" fill="#9CE0FF"/><circle cx="160" cy="32" r="5.5" fill="#9CE0FF"/><path d="M73 28 L75 33 L80 33 L76 36 L77 41 L73 38 L69 41 L70 36 L66 33 L71 33 Z" fill="${s.accent}"/>`;
+            break;
+          case 'blocks':
+            details = `<rect x="14" y="13" width="44" height="34" rx="4" fill="#FFD68A" stroke="#E0A458" stroke-width="1.6"/><rect x="58" y="13" width="44" height="34" rx="4" fill="#BCE8FF" stroke="#6BB8E0" stroke-width="1.6"/><rect x="102" y="13" width="44" height="34" rx="4" fill="#C4F2D4" stroke="#64C48B" stroke-width="1.6"/><rect x="146" y="13" width="44" height="34" rx="4" fill="#FFD4E2" stroke="#E08DA8" stroke-width="1.6"/><circle cx="36" cy="30" r="8" fill="#FFFFFF" opacity="0.9"/><rect x="72" y="22" width="16" height="16" rx="4" fill="#FFFFFF" opacity="0.9"/><circle cx="124" cy="30" r="8" fill="#FFFFFF" opacity="0.9"/><rect x="160" y="22" width="16" height="16" rx="4" fill="#FFFFFF" opacity="0.9"/>`;
+            break;
+          case 'cloud':
+            details = `<g fill="#FFFFFF" stroke="#B6DFF7" stroke-width="1.6"><circle cx="24" cy="14" r="9"/><circle cx="44" cy="12" r="10"/><circle cx="66" cy="14" r="9"/><circle cx="138" cy="14" r="9"/><circle cx="160" cy="12" r="10"/><circle cx="180" cy="14" r="9"/></g><rect x="34" y="24" width="30" height="19" rx="9" fill="#FFFFFF" stroke="${s.border}" stroke-width="2"/><rect x="87" y="22" width="30" height="22" rx="11" fill="#FFF7D6" stroke="${s.accent}" stroke-width="2.2"/><rect x="140" y="24" width="30" height="19" rx="9" fill="#FFFFFF" stroke="${s.border}" stroke-width="2"/>`;
+            break;
+          case 'greenhouse':
+            details = `<path d="M22 45 V24 A18 14 0 0 1 58 24 V45 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><path d="M84 45 V24 A18 14 0 0 1 120 24 V45 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><path d="M146 45 V24 A18 14 0 0 1 182 24 V45 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><line x1="40" y1="12" x2="40" y2="45" stroke="${s.border}" stroke-width="1.5"/><line x1="102" y1="12" x2="102" y2="45" stroke="${s.border}" stroke-width="1.5"/><line x1="164" y1="12" x2="164" y2="45" stroke="${s.border}" stroke-width="1.5"/><circle cx="32" cy="40" r="4" fill="${s.accent}"/><circle cx="48" cy="40" r="4" fill="#FFD15C"/><circle cx="102" cy="40" r="4" fill="${s.accent}"/><circle cx="156" cy="40" r="4" fill="#FFD15C"/><circle cx="172" cy="40" r="4" fill="${s.accent}"/>`;
+            break;
+          case 'sunset':
+            details = `<rect x="22" y="18" width="44" height="24" rx="5" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><circle cx="44" cy="30" r="6" fill="#FFB35C"/><rect x="80" y="18" width="44" height="24" rx="5" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><path d="M84 38 L96 26 L106 34 L114 28 L120 38 Z" fill="#8CD49B"/><rect x="138" y="18" width="44" height="24" rx="5" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><circle cx="160" cy="30" r="6" fill="${s.accent}"/>`;
+            break;
+          case 'cat':
+            details = `<g stroke="${s.border}" stroke-width="2"><polygon points="28,24 33,15 40,22" fill="${s.win}"/><polygon points="54,24 49,15 42,22" fill="${s.win}"/><rect x="27" y="21" width="28" height="22" rx="10" fill="${s.win}"/><polygon points="89,24 94,15 101,22" fill="${s.win}"/><polygon points="115,24 110,15 103,22" fill="${s.win}"/><rect x="88" y="21" width="28" height="22" rx="10" fill="${s.win}"/><polygon points="150,24 155,15 162,22" fill="${s.win}"/><polygon points="176,24 171,15 164,22" fill="${s.win}"/><rect x="149" y="21" width="28" height="22" rx="10" fill="${s.win}"/></g><circle cx="98" cy="33" r="2" fill="${s.accent}"/><circle cx="106" cy="33" r="2" fill="${s.accent}"/><path d="M100 36 Q102 38 104 36" fill="none" stroke="${s.accent}" stroke-width="1.6" stroke-linecap="round"/>`;
+            break;
+          case 'music':
+            details = `<rect x="24" y="19" width="34" height="22" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><rect x="85" y="19" width="34" height="22" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><rect x="146" y="19" width="34" height="22" rx="6" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><g fill="${s.accent}"><circle cx="69" cy="35" r="3.5"/><rect x="71" y="21" width="2.4" height="14"/><circle cx="131" cy="33" r="3.5"/><rect x="133" y="19" width="2.4" height="14"/></g><rect x="24" y="36" width="156" height="4" rx="2" fill="#FFFFFF" opacity="0.8"/>`;
+            break;
+          case 'crystal':
+            details = `<polygon points="40,16 54,31 40,45 26,31" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><polygon points="102,15 118,31 102,46 86,31" fill="${s.accent}" opacity="0.35" stroke="${s.border}" stroke-width="2"/><polygon points="102,20 112,31 102,41 92,31" fill="#FFFFFF"/><polygon points="164,16 178,31 164,45 150,31" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><circle cx="71" cy="24" r="2.5" fill="#FFFFFF"/><circle cx="133" cy="36" r="2.5" fill="#FFFFFF"/>`;
+            break;
+          case 'balloon':
+            details = `<rect x="18" y="12" width="10" height="36" fill="${s.accent}" opacity="0.55"/><rect x="176" y="12" width="10" height="36" fill="${s.accent}" opacity="0.55"/><rect x="38" y="20" width="28" height="22" rx="8" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><circle cx="102" cy="28" r="11" fill="#FFD15C" stroke="${s.border}" stroke-width="2"/><path d="M102 17 A11 11 0 0 1 102 39" fill="#FF85A1" opacity="0.65"/><rect x="98" y="40" width="8" height="5" rx="1.5" fill="#C98D52"/><rect x="138" y="20" width="28" height="22" rx="8" fill="${s.win}" stroke="${s.border}" stroke-width="2"/>`;
+            break;
+          case 'observatory':
+            details = `<path d="M30 44 V28 A14 14 0 0 1 58 28 V44 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><path d="M88 44 V26 A14 14 0 0 1 116 26 V44 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><path d="M146 44 V28 A14 14 0 0 1 174 28 V44 Z" fill="${s.win}" stroke="${s.border}" stroke-width="2"/><path d="M102 18 L104 24 L110 24 L105 28 L107 34 L102 30 L97 34 L99 28 L94 24 L100 24 Z" fill="${s.accent}"/><circle cx="73" cy="24" r="2.2" fill="${s.accent}"/><circle cx="131" cy="24" r="2.2" fill="${s.accent}"/>`;
+            break;
+          case 'moon':
+            details = `<circle cx="42" cy="30" r="10.5" fill="#5D5196" stroke="${s.border}" stroke-width="2"/><path d="M44 22 A8 8 0 1 0 44 38 A6 6 0 1 1 44 22 Z" fill="${s.win}"/><circle cx="102" cy="30" r="11.5" fill="#5D5196" stroke="${s.border}" stroke-width="2"/><path d="M105 21 A9 9 0 1 0 105 39 A6.5 6.5 0 1 1 105 21 Z" fill="${s.accent}"/><circle cx="162" cy="30" r="10.5" fill="#5D5196" stroke="${s.border}" stroke-width="2"/><path d="M164 22 A8 8 0 1 0 164 38 A6 6 0 1 1 164 22 Z" fill="${s.win}"/><circle cx="72" cy="20" r="2.4" fill="#FFFFFF"/><circle cx="132" cy="20" r="2.4" fill="#FFFFFF"/>`;
+            break;
+          case 'rocket':
+            details = `<polygon points="10,48 0,48 10,24" fill="${s.roof}" stroke="${s.border}" stroke-width="1.8"/><polygon points="194,48 204,48 194,24" fill="${s.roof}" stroke="${s.border}" stroke-width="1.8"/><rect x="26" y="21" width="38" height="20" rx="10" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><circle cx="102" cy="31" r="11" fill="${s.win}" stroke="${s.border}" stroke-width="2.4"/><circle cx="99" cy="28" r="3" fill="#FFFFFF"/><rect x="140" y="21" width="38" height="20" rx="10" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><rect x="74" y="27" width="8" height="8" rx="4" fill="${s.accent}"/><rect x="122" y="27" width="8" height="8" rx="4" fill="${s.accent}"/>`;
+            break;
+          case 'crown':
+            details = `<path d="M40 10 Q102 -18 164 10" fill="none" stroke="#FF85A1" stroke-width="4" stroke-linecap="round"/><path d="M48 10 Q102 -11 156 10" fill="none" stroke="#FFD15C" stroke-width="4" stroke-linecap="round"/><path d="M56 10 Q102 -4 148 10" fill="none" stroke="#62D49B" stroke-width="4" stroke-linecap="round"/><polygon points="82,11 87,-4 96,5 102,-8 108,5 117,-4 122,11" fill="#FFD04D" stroke="#D18E11" stroke-width="2" stroke-linejoin="round"/><circle cx="102" cy="-8" r="3" fill="#FF6B8B"/><rect x="28" y="20" width="30" height="23" rx="10" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><rect x="87" y="19" width="30" height="24" rx="12" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><rect x="146" y="20" width="30" height="23" rx="10" fill="${s.win}" stroke="${s.border}" stroke-width="2.2"/><path d="M102 25 L104 29 L109 30 L105 33 L106 38 L102 35 L98 38 L99 33 L95 30 L100 29 Z" fill="${s.accent}"/>`;
+            break;
+        }
+
+        const badgeHTML = floorNumber
+          ? `<g><rect x="-14" y="18" width="30" height="18" rx="9" fill="#FFFDF8" stroke="${s.border}" stroke-width="1.8"/><text x="1" y="30.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#4A3F36" font-family="sans-serif">${floorNumber}F</text></g>`
+          : '';
+
+        return `<svg viewBox="-16 0 236 54" aria-hidden="true"><rect x="10" y="47" width="184" height="5" rx="2.5" fill="rgba(54,46,40,0.12)"/><rect x="10" y="10" width="184" height="40" rx="7" fill="${s.wall}" stroke="${s.border}" stroke-width="2.4"/><rect x="6" y="6" width="192" height="9" rx="4.5" fill="${s.roof}" stroke="${s.border}" stroke-width="2"/>${details}${badgeHTML}</svg>`;
+      }
+
+      class SoundEngine {
+        constructor() { this.ctx = null; this.enabled = true; }
+        ensureCtx() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        }
+        playTone(freq, startOffset, duration, type = 'sine', volume = 0.16) {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+        playCorrect(streak = 1) {
+          const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+          const base = scale[Math.min(streak - 1, scale.length - 2)];
+          this.playTone(base, 0, 0.16, 'triangle', 0.18);
+          this.playTone(base * 1.25, 0.08, 0.22, 'triangle', 0.18);
+          this.playTone(220, 0.16, 0.1, 'sine', 0.14);
+        }
+        playWrong() {
+          this.playTone(310, 0, 0.13, 'sine', 0.12);
+          this.playTone(255, 0.1, 0.18, 'sine', 0.12);
+        }
+        playUnlock() {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, idx) => this.playTone(n, idx * 0.09, 0.28, 'triangle', 0.18));
+        }
+        playVictory() {
+          [[523.25, 0], [659.25, 0.1], [783.99, 0.2], [1046.5, 0.32], [880.0, 0.48], [1046.5, 0.6], [1318.5, 0.74]]
+            .forEach(([f, t]) => this.playTone(f, t, 0.35, 'triangle', 0.2));
+        }
+        playTap() { this.playTone(620, 0, 0.05, 'sine', 0.07); }
+      }
+
+      const sound = new SoundEngine();
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateQuestion(range, opMode, prevKey) {
+        let a = 1, b = 1, op = '+', answer = 2, attempts = 0;
+        while (attempts < 25) {
+          attempts++;
+          const currentOp = opMode === 'mix' ? (Math.random() < 0.5 ? 'add' : 'sub') : opMode;
+          if (currentOp === 'add') {
+            op = '+';
+            const minSum = range === 10 ? 2 : (range === 20 ? 6 : 10);
+            const sum = randInt(minSum, range);
+            a = randInt(1, sum - 1);
+            b = sum - a;
+            answer = sum;
+          } else {
+            op = '-';
+            const minA = range === 10 ? 2 : (range === 20 ? 6 : 11);
+            a = randInt(minA, range);
+            b = Math.random() < 0.08 ? a : randInt(1, a - 1);
+            answer = a - b;
+          }
+          if (`${a}${op}${b}` !== prevKey) break;
+        }
+        return { a, b, op, answer, range, key: `${a}${op}${b}` };
+      }
+
+      const state = {
+        range: 10,
+        opMode: 'add',
+        floors: [],
+        completedByRange: { 10: 0, 20: 0, 30: 0 },
+        unlockedMaxSkin: 0,
+        selectedSkinId: 0,
+        autoLatestSkin: true,
+        streak: 0,
+        bestStreak: 0,
+        totalAttempts: 0,
+        totalCorrect: 0,
+        currentQ: null,
+        keypadValue: '',
+        hintOpen: false,
+        wrongThisQuestion: 0,
+        isAnimating: false,
+        victoryShown: false,
+        pendingRange: 10,
+        pendingOp: 'add'
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const els = {
+        setupScreen: $('setupScreen'), gameScreen: $('gameScreen'),
+        resumeCard: $('resumeCard'), resumeTitle: $('resumeTitle'), resumeMeta: $('resumeMeta'),
+        btnResume: $('btnResume'), btnStartNew: $('btnStartNew'),
+
+        hudFloorNum: $('hudFloorNum'), btnSwitchMode: $('btnSwitchMode'), hudOpLabel: $('hudOpLabel'),
+        rdLabel: $('rdLabel'), rdPips: $('rdPips'),
+        btnHome: $('btnHome'), btnGallery: $('btnGallery'), galleryBadge: $('galleryBadge'), btnSound: $('btnSound'),
+
+        diffTrackerBar: $('diffTrackerBar'),
+        diffPill10: $('diffPill10'), diffPill20: $('diffPill20'), diffPill30: $('diffPill30'),
+        count10: $('count10'), count20: $('count20'), count30: $('count30'),
+
+        towerStage: $('towerStage'), starsLayer: $('starsLayer'), skyCelestial: $('skyCelestial'),
+        activeSkinPill: $('activeSkinPill'), btnScrollTop: $('btnScrollTop'), fxLayer: $('fxLayer'),
+        towerScroll: $('towerScroll'), towerFloors: $('towerFloors'),
+        mascotSvg: $('mascotSvg'), mascotBubble: $('mascotBubble'), mascotMouth: $('mascotMouth'),
+
+        streakPill: $('streakPill'), feedbackMsg: $('feedbackMsg'), btnHint: $('btnHint'),
+        equationBox: $('equationBox'), eqNumA: $('eqNumA'), eqOp: $('eqOp'), eqNumB: $('eqNumB'), eqBlank: $('eqBlank'),
+        hintTray: $('hintTray'), keypadGrid: $('keypadGrid'),
+
+        switchModal: $('switchModal'), btnCloseSwitch: $('btnCloseSwitch'), btnConfirmSwitch: $('btnConfirmSwitch'),
+        modalCount10: $('modalCount10'), modalCount20: $('modalCount20'), modalCount30: $('modalCount30'),
+
+        unlockModal: $('unlockModal'), unlockTag: $('unlockTag'), unlockTitle: $('unlockTitle'),
+        unlockFloorPreview: $('unlockFloorPreview'), unlockDesc: $('unlockDesc'), btnApplyUnlock: $('btnApplyUnlock'),
+
+        galleryModal: $('galleryModal'), btnCloseGallery: $('btnCloseGallery'), galleryProgressText: $('galleryProgressText'),
+        btnAutoSkin: $('btnAutoSkin'), galleryGrid: $('galleryGrid'),
+
+        victoryModal: $('victoryModal'), victoryCrownPreview: $('victoryCrownPreview'),
+        vicCount10: $('vicCount10'), vicCount20: $('vicCount20'), vicCount30: $('vicCount30'),
+        statAccuracy: $('statAccuracy'), statBestStreak: $('statBestStreak'), statSkins: $('statSkins'),
+        btnAdmireTower: $('btnAdmireTower'), btnPlayAgain: $('btnPlayAgain')
+      };
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            range: state.range,
+            opMode: state.opMode,
+            floors: state.floors,
+            completedByRange: state.completedByRange,
+            unlockedMaxSkin: state.unlockedMaxSkin,
+            selectedSkinId: state.selectedSkinId,
+            autoLatestSkin: state.autoLatestSkin,
+            streak: state.streak,
+            bestStreak: state.bestStreak,
+            totalAttempts: state.totalAttempts,
+            totalCorrect: state.totalCorrect,
+            victoryShown: state.victoryShown
+          }));
+        } catch (_) {}
+      }
+
+      function loadProgress() {
+        try {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          return data && Array.isArray(data.floors) ? data : null;
+        } catch (_) { return null; }
+      }
+
+      function getOpShortLabel(opMode) {
+        return opMode === 'add' ? '＋ 加法' : (opMode === 'sub' ? '－ 減法' : '± 綜合');
+      }
+
+      function refreshResumeCard() {
+        const saved = loadProgress();
+        if (saved && saved.floors.length > 0) {
+          const count = saved.floors.length;
+          const byR = saved.completedByRange || { 10: 0, 20: 0, 30: 0 };
+          els.resumeCard.classList.remove('hidden');
+          els.resumeTitle.textContent = count >= MAX_FLOORS ? '已完成 100 層夢幻大樓！' : `上次蓋到第 ${count} 層囉！`;
+          els.resumeMeta.textContent = `★ ${byR[10] || 0}題・★★ ${byR[20] || 0}題・★★★ ${byR[30] || 0}題`;
+          els.btnResume.textContent = count >= MAX_FLOORS ? '欣賞大樓' : '繼續蓋樓';
+        } else {
+          els.resumeCard.classList.add('hidden');
+        }
+      }
+
+      function initStars() {
+        const coords = [[12, 14], [26, 28], [44, 12], [68, 22], [84, 34], [18, 52], [38, 44], [62, 48], [88, 18], [52, 26], [76, 60], [14, 70]];
+        els.starsLayer.innerHTML = coords.map(([x, y], i) => `<span class="star-dot" style="left:${x}%;top:${y}%;animation-delay:${(i * 0.35).toFixed(2)}s"></span>`).join('');
+      }
+
+      function updateSkyByAltitude(floorCount) {
+        const stage = els.towerStage;
+        stage.classList.remove('sky-meadow', 'sky-clouds', 'sky-sunset', 'sky-twilight', 'sky-space');
+        let celestialSVG = '';
+        if (floorCount < 20) {
+          stage.classList.add('sky-meadow');
+          celestialSVG = '<circle cx="30" cy="30" r="20" fill="#FFE68C" opacity="0.5"/><circle cx="30" cy="30" r="13" fill="#FFD14D"/>';
+        } else if (floorCount < 40) {
+          stage.classList.add('sky-clouds');
+          celestialSVG = '<circle cx="30" cy="30" r="19" fill="#FFF2A8" opacity="0.6"/><circle cx="30" cy="30" r="13" fill="#FFD85E"/>';
+        } else if (floorCount < 60) {
+          stage.classList.add('sky-sunset');
+          celestialSVG = '<circle cx="30" cy="32" r="20" fill="#FFD485" opacity="0.5"/><circle cx="30" cy="32" r="14" fill="#FF9E57"/>';
+        } else if (floorCount < 80) {
+          stage.classList.add('sky-twilight');
+          celestialSVG = '<path d="M36 14 A15 15 0 1 0 36 46 A11.5 11.5 0 1 1 36 14 Z" fill="#FFF3B0"/>';
+        } else {
+          stage.classList.add('sky-space');
+          celestialSVG = '<ellipse cx="30" cy="31" rx="24" ry="7" fill="none" stroke="#FFE49E" stroke-width="3" transform="rotate(-18 30 31)"/><circle cx="30" cy="30" r="13" fill="#FFB8D2"/><path d="M9 36 Q30 43 51 25" fill="none" stroke="#FFE49E" stroke-width="3" stroke-linecap="round"/>';
+        }
+        els.skyCelestial.innerHTML = celestialSVG;
+      }
+
+      function spawnConfetti(count = 20, originY = 45) {
+        const colors = ['#FF7B63', '#FFD147', '#34B87A', '#4AA8F5', '#F27AA6', '#A882DB'];
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 45 + Math.random() * 110;
+          piece.style.left = `${45 + (Math.random() * 14 - 7)}%`;
+          piece.style.top = `${originY}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty('--dx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+          piece.style.setProperty('--dy', `${(Math.sin(angle) * dist - 25).toFixed(1)}px`);
+          piece.style.setProperty('--rot', `${Math.round(Math.random() * 360 - 180)}deg`);
+          els.fxLayer.appendChild(piece);
+          setTimeout(() => piece.remove(), 950);
+        }
+      }
+
+      let bubbleTimer = null;
+      function showMascotReaction(type, text) {
+        els.mascotSvg.classList.remove('cheer', 'oops');
+        void els.mascotSvg.offsetWidth;
+        if (type === 'cheer') {
+          els.mascotSvg.classList.add('cheer');
+          els.mascotMouth.setAttribute('d', 'M35 41 Q40 47 45 41');
+        } else if (type === 'oops') {
+          els.mascotSvg.classList.add('oops');
+          els.mascotMouth.setAttribute('d', 'M36 43.5 Q40 40.5 44 43.5');
+        } else {
+          els.mascotMouth.setAttribute('d', 'M36 41.5 Q40 45.2 44 41.5');
+        }
+        if (text) {
+          els.mascotBubble.textContent = text;
+          els.mascotBubble.classList.add('show');
+          clearTimeout(bubbleTimer);
+          bubbleTimer = setTimeout(() => els.mascotBubble.classList.remove('show'), 1800);
+        }
+      }
+
+      function updateHUD(bumpedRange = null) {
+        const count = state.floors.length;
+        els.hudFloorNum.textContent = `${count} 層`;
+        els.hudOpLabel.textContent = getOpShortLabel(state.opMode);
+        els.galleryBadge.textContent = state.unlockedMaxSkin;
+
+        // Per-difficulty counts & active highlight
+        els.count10.textContent = `${state.completedByRange[10] || 0}題`;
+        els.count20.textContent = `${state.completedByRange[20] || 0}題`;
+        els.count30.textContent = `${state.completedByRange[30] || 0}題`;
+
+        [els.diffPill10, els.diffPill20, els.diffPill30].forEach((pill) => {
+          const r = Number(pill.dataset.range);
+          const isActive = r === state.range;
+          pill.classList.toggle('active', isActive);
+          pill.setAttribute('aria-pressed', String(isActive));
+          if (bumpedRange === r) {
+            pill.classList.remove('bump');
+            void pill.offsetWidth;
+            pill.classList.add('bump');
+            setTimeout(() => pill.classList.remove('bump'), 280);
+          }
+        });
+
+        // 5-floor R&D pips
+        const pips = els.rdPips.querySelectorAll('.rd-pip');
+        if (count >= MAX_FLOORS) {
+          els.rdLabel.textContent = '全外觀完工！';
+          pips.forEach((p) => p.classList.add('filled', 'full-glow'));
+        } else {
+          const mod = count % 5;
+          const nextMilestone = Math.floor(count / 5) * 5 + 5;
+          els.rdLabel.textContent = `距${nextMilestone}F新外觀`;
+          pips.forEach((p, idx) => {
+            p.classList.remove('full-glow');
+            p.classList.toggle('filled', idx < mod);
+          });
+        }
+
+        const activeSkin = SKINS[state.selectedSkinId] || SKINS[0];
+        els.activeSkinPill.textContent = `${activeSkin.icon} ${activeSkin.name}`;
+        els.streakPill.textContent = state.streak >= 3 ? `🔥 連對 ${state.streak} 題` : `⭐ 連對 ${state.streak} 題`;
+        updateSkyByAltitude(count);
+      }
+
+      function createFloorElement(floorObj, animate = false) {
+        const div = document.createElement('div');
+        div.className = 'floor-unit' + (animate ? ' drop-in' : '');
+        div.innerHTML = renderFloorSVG(floorObj.skinId, floorObj.num);
+        if (animate) {
+          const tag = document.createElement('span');
+          tag.className = 'floor-pop-tag';
+          tag.textContent = `+1F ${STAR_MAP[floorObj.range || state.range] || '★'}`;
+          div.appendChild(tag);
+          setTimeout(() => tag.remove(), 1000);
+        }
+        return div;
+      }
+
+      function renderFullTower() {
+        els.towerFloors.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        state.floors.forEach((f) => frag.appendChild(createFloorElement(f, false)));
+        els.towerFloors.appendChild(frag);
+        scrollToTowerTop(false);
+      }
+
+      function scrollToTowerTop(smooth = true) {
+        requestAnimationFrame(() => {
+          els.towerScroll.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        });
+      }
+
+      function renderHintDots(q) {
+        if (!q) return;
+        let html = '';
+        if (q.op === '+') {
+          const colsA = Math.max(1, Math.min(5, q.a));
+          const colsB = Math.max(1, Math.min(5, q.b));
+          html += `<div class="dot-group" style="--cols:${colsA}">`;
+          for (let i = 0; i < q.a; i++) html += '<span class="count-dot a"></span>';
+          html += `</div><span class="dot-op-symbol">＋</span><div class="dot-group" style="--cols:${colsB}">`;
+          for (let i = 0; i < q.b; i++) html += '<span class="count-dot b"></span>';
+          html += '</div>';
+        } else {
+          const remain = q.a - q.b;
+          const cols = Math.max(1, Math.min(10, q.a));
+          html += `<div class="dot-group" style="--cols:${cols}">`;
+          for (let i = 0; i < remain; i++) html += '<span class="count-dot a"></span>';
+          for (let i = 0; i < q.b; i++) html += '<span class="count-dot crossed"></span>';
+          html += '</div>';
+        }
+        els.hintTray.innerHTML = html;
+      }
+
+      function setHintVisible(show) {
+        state.hintOpen = show;
+        els.hintTray.classList.toggle('visible', show);
+        els.btnHint.classList.toggle('active', show);
+        els.btnHint.setAttribute('aria-pressed', String(show));
+      }
+
+      function loadNextQuestion() {
+        if (state.floors.length >= MAX_FLOORS) { showCompletedDockState(); return; }
+        const prevKey = state.currentQ ? state.currentQ.key : '';
+        state.currentQ = generateQuestion(state.range, state.opMode, prevKey);
+        state.keypadValue = '';
+        state.wrongThisQuestion = 0;
+        state.isAnimating = false;
+
+        const q = state.currentQ;
+        els.eqNumA.textContent = q.a;
+        els.eqNumB.textContent = q.b;
+        els.eqOp.textContent = q.op === '+' ? '＋' : '－';
+        els.eqOp.className = `eq-op ${q.op === '+' ? 'op-add' : 'op-sub'}`;
+        els.eqBlank.textContent = '?';
+        els.eqBlank.className = 'eq-blank';
+        els.equationBox.classList.remove('correct-flash', 'wrong-shake');
+        els.feedbackMsg.textContent = '輸入答案，答對蓋一層！';
+        els.feedbackMsg.className = 'feedback-msg';
+
+        renderHintDots(q);
+        setHintVisible(false);
+      }
+
+      function showCompletedDockState() {
+        els.eqNumA.textContent = '100';
+        els.eqOp.textContent = '🏆';
+        els.eqOp.className = 'eq-op op-add';
+        els.eqNumB.textContent = '層';
+        els.eqBlank.textContent = '完成';
+        els.eqBlank.className = 'eq-blank solved';
+        els.feedbackMsg.textContent = '可上下滑動欣賞 100 層大樓喔！';
+        els.feedbackMsg.className = 'feedback-msg good';
+        setHintVisible(false);
+      }
+
+      function applyMidGameChange(newRange, newOp) {
+        const rangeChanged = newRange !== state.range;
+        const opChanged = newOp !== state.opMode;
+        if (!rangeChanged && !opChanged) return;
+
+        state.range = newRange;
+        state.opMode = newOp;
+        syncSetupTiles();
+        updateHUD();
+        saveProgress();
+
+        if (state.floors.length < MAX_FLOORS && !state.isAnimating) {
+          loadNextQuestion();
+          showMascotReaction('cheer', `已換成 ${STAR_MAP[newRange]} 1–${newRange} ${getOpShortLabel(newOp)}！`);
+        }
+      }
+
+      const CHEER_WORDS = ['太棒了！+1 層！', '答對囉！蓋好高！', '好厲害呀！⭐', '完美計算！🏗️', '超級建築師！🎉'];
+
+      function handleAnswer(submittedValue) {
+        if (state.isAnimating || !state.currentQ || state.floors.length >= MAX_FLOORS) return;
+        state.totalAttempts++;
+
+        if (submittedValue === state.currentQ.answer) {
+          state.isAnimating = true;
+          state.totalCorrect++;
+          state.streak++;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+          const qRange = state.currentQ.range || state.range;
+          state.completedByRange[qRange] = (state.completedByRange[qRange] || 0) + 1;
+
+          sound.playCorrect(state.streak);
+          els.eqBlank.textContent = submittedValue;
+          els.eqBlank.className = 'eq-blank solved';
+          els.equationBox.classList.add('correct-flash');
+
+          els.streakPill.classList.add('bump');
+          setTimeout(() => els.streakPill.classList.remove('bump'), 260);
+
+          const nextFloorNum = state.floors.length + 1;
+          const isMilestone = nextFloorNum % 5 === 0;
+          const newlyUnlockedSkinId = isMilestone ? Math.min(20, nextFloorNum / 5) : null;
+
+          let skinForThisFloor = state.selectedSkinId;
+          if (nextFloorNum === MAX_FLOORS) skinForThisFloor = 20;
+          else if (newlyUnlockedSkinId !== null && state.autoLatestSkin) skinForThisFloor = newlyUnlockedSkinId;
+
+          if (newlyUnlockedSkinId !== null && newlyUnlockedSkinId > state.unlockedMaxSkin) {
+            state.unlockedMaxSkin = newlyUnlockedSkinId;
+            if (state.autoLatestSkin) state.selectedSkinId = newlyUnlockedSkinId;
+          }
+
+          const newFloor = { num: nextFloorNum, skinId: skinForThisFloor, range: qRange };
+          state.floors.push(newFloor);
+          els.towerFloors.appendChild(createFloorElement(newFloor, true));
+          scrollToTowerTop(true);
+          updateHUD(qRange);
+          saveProgress();
+
+          const cheerText = isMilestone ? `第 ${nextFloorNum} 層！新外觀完成！✨` : CHEER_WORDS[nextFloorNum % CHEER_WORDS.length];
+          els.feedbackMsg.textContent = cheerText;
+          els.feedbackMsg.className = 'feedback-msg good';
+          showMascotReaction('cheer', cheerText);
+          spawnConfetti(isMilestone ? 28 : 14, 40);
+
+          setTimeout(() => {
+            if (nextFloorNum >= MAX_FLOORS) {
+              state.victoryShown = true;
+              saveProgress();
+              openVictoryModal();
+            } else if (newlyUnlockedSkinId !== null) {
+              openUnlockModal(nextFloorNum, newlyUnlockedSkinId);
+            } else {
+              loadNextQuestion();
+            }
+          }, isMilestone ? 760 : 620);
+        } else {
+          state.streak = 0;
+          state.wrongThisQuestion++;
+          sound.playWrong();
+          updateHUD();
+          saveProgress();
+
+          els.equationBox.classList.remove('wrong-shake');
+          void els.equationBox.offsetWidth;
+          els.equationBox.classList.add('wrong-shake');
+
+          state.keypadValue = '';
+          els.eqBlank.textContent = '?';
+          els.eqBlank.className = 'eq-blank';
+
+          els.feedbackMsg.textContent = '差一點！數點點再試試 💪';
+          els.feedbackMsg.className = 'feedback-msg try-again';
+          showMascotReaction('oops', '沒關係，再算算看喔！');
+          if (!state.hintOpen) setHintVisible(true);
+        }
+      }
+
+      /* ==================== MODALS ==================== */
+      function syncModalSwitchTiles() {
+        const sync = (id, val) => {
+          $(id).querySelectorAll('.select-tile').forEach((btn) => {
+            const active = btn.dataset.value === String(val);
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+          });
+        };
+        sync('modalRangeGroup', state.pendingRange);
+        sync('modalOpGroup', state.pendingOp);
+        els.modalCount10.textContent = `已完成 ${state.completedByRange[10] || 0} 題`;
+        els.modalCount20.textContent = `已完成 ${state.completedByRange[20] || 0} 題`;
+        els.modalCount30.textContent = `已完成 ${state.completedByRange[30] || 0} 題`;
+      }
+
+      function openSwitchModal() {
+        sound.playTap();
+        state.pendingRange = state.range;
+        state.pendingOp = state.opMode;
+        syncModalSwitchTiles();
+        els.switchModal.classList.add('open');
+      }
+
+      function closeSwitchModal() {
+        els.switchModal.classList.remove('open');
+      }
+
+      function openUnlockModal(floorNum, skinId) {
+        const skin = SKINS[skinId];
+        sound.playUnlock();
+        els.unlockTag.textContent = `🎉 第 ${floorNum} 層達標・新外觀研發成功！`;
+        els.unlockTitle.textContent = `${skin.icon} ${skin.name}`;
+        els.unlockFloorPreview.innerHTML = renderFloorSVG(skinId, floorNum);
+        els.unlockDesc.textContent = skin.desc;
+        els.unlockModal.dataset.skinId = String(skinId);
+        els.unlockModal.classList.add('open');
+      }
+
+      function closeUnlockModal() {
+        const skinId = Number(els.unlockModal.dataset.skinId || 0);
+        if (skinId > 0) {
+          state.selectedSkinId = skinId;
+          updateHUD();
+          saveProgress();
+        }
+        els.unlockModal.classList.remove('open');
+        loadNextQuestion();
+      }
+
+      function renderGallery() {
+        els.galleryProgressText.textContent = `已研發 ${state.unlockedMaxSkin} / 20 款新外觀`;
+        els.btnAutoSkin.classList.toggle('active', state.autoLatestSkin);
+        els.galleryGrid.innerHTML = SKINS.map((skin) => {
+          const unlocked = skin.id <= state.unlockedMaxSkin;
+          const isSelected = state.selectedSkinId === skin.id;
+          const reqLabel = skin.unlockAt === 0 ? '預設外觀' : `第 ${skin.unlockAt} 層解鎖`;
+          if (!unlocked) {
+            return `<div class="skin-item locked" aria-label="神秘外觀 Lv.${skin.id} 尚未解鎖"><div class="skin-thumb"><svg viewBox="0 0 204 54" aria-hidden="true"><rect x="10" y="10" width="184" height="38" rx="8" fill="#DDD4C5"/><text x="102" y="36" text-anchor="middle" font-size="18" font-weight="900" fill="#9E9282">🔒 ?</text></svg></div><div class="skin-name">神秘外觀 Lv.${skin.id}</div><div class="skin-floor-req">${reqLabel}</div></div>`;
+          }
+          return `<button type="button" class="skin-item ${isSelected ? 'selected' : ''}" data-skin-id="${skin.id}"><div class="skin-thumb">${renderFloorSVG(skin.id, '')}</div><div class="skin-name">${skin.icon} ${skin.name}</div><div class="skin-floor-req">${isSelected ? '✅ 使用中' : reqLabel}</div></button>`;
+        }).join('');
+      }
+
+      function openGalleryModal() { sound.playTap(); renderGallery(); els.galleryModal.classList.add('open'); }
+      function closeGalleryModal() { els.galleryModal.classList.remove('open'); }
+
+      function openVictoryModal() {
+        sound.playVictory();
+        spawnConfetti(42, 35);
+        setTimeout(() => spawnConfetti(32, 50), 380);
+        const acc = state.totalAttempts > 0 ? Math.round((state.totalCorrect / state.totalAttempts) * 100) : 100;
+        els.victoryCrownPreview.innerHTML = renderFloorSVG(20, 100);
+        els.vicCount10.textContent = `${state.completedByRange[10] || 0} 題`;
+        els.vicCount20.textContent = `${state.completedByRange[20] || 0} 題`;
+        els.vicCount30.textContent = `${state.completedByRange[30] || 0} 題`;
+        els.statAccuracy.textContent = `${acc}%`;
+        els.statBestStreak.textContent = `${state.bestStreak}`;
+        els.statSkins.textContent = `${state.unlockedMaxSkin}/20`;
+        els.victoryModal.classList.add('open');
+      }
+
+      function showScreen(name) {
+        if (name === 'game') {
+          els.setupScreen.classList.add('hidden');
+          els.gameScreen.classList.remove('hidden');
+        } else {
+          els.gameScreen.classList.add('hidden');
+          els.setupScreen.classList.remove('hidden');
+          refreshResumeCard();
+        }
+      }
+
+      function startNewGame() {
+        sound.playTap();
+        Object.assign(state, {
+          floors: [],
+          completedByRange: { 10: 0, 20: 0, 30: 0 },
+          unlockedMaxSkin: 0,
+          selectedSkinId: 0,
+          autoLatestSkin: true,
+          streak: 0,
+          bestStreak: 0,
+          totalAttempts: 0,
+          totalCorrect: 0,
+          victoryShown: false,
+          currentQ: null
+        });
+        renderFullTower();
+        updateHUD();
+        showScreen('game');
+        loadNextQuestion();
+        showMascotReaction('cheer', '出發！一起蓋出 100 層大樓！');
+        saveProgress();
+      }
+
+      function resumeSavedGame() {
+        const saved = loadProgress();
+        if (!saved) { startNewGame(); return; }
+        sound.playTap();
+        const savedByRange = saved.completedByRange || { 10: 0, 20: 0, 30: 0 };
+        Object.assign(state, {
+          range: saved.range || 10,
+          opMode: saved.opMode || 'add',
+          floors: saved.floors || [],
+          completedByRange: {
+            10: Number(savedByRange[10] || 0),
+            20: Number(savedByRange[20] || 0),
+            30: Number(savedByRange[30] || 0)
+          },
+          unlockedMaxSkin: saved.unlockedMaxSkin || 0,
+          selectedSkinId: saved.selectedSkinId || 0,
+          autoLatestSkin: saved.autoLatestSkin !== false,
+          streak: saved.streak || 0,
+          bestStreak: saved.bestStreak || 0,
+          totalAttempts: saved.totalAttempts || 0,
+          totalCorrect: saved.totalCorrect || 0,
+          victoryShown: !!saved.victoryShown
+        });
+        syncSetupTiles();
+        renderFullTower();
+        updateHUD();
+        showScreen('game');
+        loadNextQuestion();
+        showMascotReaction('cheer', `歡迎回來！目前第 ${state.floors.length} 層！`);
+      }
+
+      function bindRadioGroup(containerId, onSelect) {
+        const container = $(containerId);
+        container.addEventListener('click', (e) => {
+          const tile = e.target.closest('.select-tile');
+          if (!tile) return;
+          sound.playTap();
+          container.querySelectorAll('.select-tile').forEach((btn) => {
+            const active = btn === tile;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+          });
+          onSelect(tile.dataset.value);
+        });
+      }
+
+      function syncSetupTiles() {
+        const sync = (id, val) => {
+          $(id).querySelectorAll('.select-tile').forEach((btn) => {
+            const active = btn.dataset.value === String(val);
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+          });
+        };
+        sync('rangeGroup', state.range);
+        sync('opGroup', state.opMode);
+      }
+
+      /* ==================== EVENTS ==================== */
+      bindRadioGroup('rangeGroup', (v) => { state.range = Number(v); });
+      bindRadioGroup('opGroup', (v) => { state.opMode = v; });
+      bindRadioGroup('modalRangeGroup', (v) => { state.pendingRange = Number(v); });
+      bindRadioGroup('modalOpGroup', (v) => { state.pendingOp = v; });
+
+      els.btnStartNew.addEventListener('click', startNewGame);
+      els.btnResume.addEventListener('click', resumeSavedGame);
+      els.btnHome.addEventListener('click', () => { sound.playTap(); showScreen('setup'); });
+      els.btnSound.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        els.btnSound.textContent = sound.enabled ? '🔊' : '🔇';
+        if (sound.enabled) sound.playTap();
+      });
+      els.btnHint.addEventListener('click', () => { sound.playTap(); setHintVisible(!state.hintOpen); });
+
+      // 1-tap mid-game difficulty switching on the star tracker pills
+      els.diffTrackerBar.addEventListener('click', (e) => {
+        const pill = e.target.closest('.diff-pill[data-range]');
+        if (!pill || state.isAnimating) return;
+        const newRange = Number(pill.dataset.range);
+        sound.playTap();
+        applyMidGameChange(newRange, state.opMode);
+      });
+
+      // Mid-game operation & difficulty switcher modal
+      els.btnSwitchMode.addEventListener('click', openSwitchModal);
+      els.btnCloseSwitch.addEventListener('click', () => { sound.playTap(); closeSwitchModal(); });
+      els.switchModal.addEventListener('click', (e) => { if (e.target === els.switchModal) closeSwitchModal(); });
+      els.btnConfirmSwitch.addEventListener('click', () => {
+        sound.playTap();
+        closeSwitchModal();
+        applyMidGameChange(state.pendingRange, state.pendingOp);
+      });
+
+      // Keypad clicks
+      els.keypadGrid.addEventListener('click', (e) => {
+        const keyBtn = e.target.closest('.key-btn');
+        if (!keyBtn || state.isAnimating || state.floors.length >= MAX_FLOORS) return;
+        const key = keyBtn.dataset.key;
+        if (key === 'del') { sound.playTap(); state.keypadValue = state.keypadValue.slice(0, -1); }
+        else if (key === 'clear') { sound.playTap(); state.keypadValue = ''; }
+        else if (key === 'submit') {
+          if (state.keypadValue === '') {
+            els.equationBox.classList.remove('wrong-shake');
+            void els.equationBox.offsetWidth;
+            els.equationBox.classList.add('wrong-shake');
+            els.feedbackMsg.textContent = '請先輸入答案數字喔！';
+            els.feedbackMsg.className = 'feedback-msg try-again';
+            return;
+          }
+          handleAnswer(Number(state.keypadValue));
+          return;
+        } else if (state.keypadValue.length < 2) {
+          sound.playTap();
+          state.keypadValue = state.keypadValue === '0' ? key : state.keypadValue + key;
+        }
+        if (state.keypadValue === '') {
+          els.eqBlank.textContent = '?';
+          els.eqBlank.className = 'eq-blank';
+        } else {
+          els.eqBlank.textContent = state.keypadValue;
+          els.eqBlank.className = 'eq-blank filled';
+        }
+      });
+
+      // Physical keyboard support
+      window.addEventListener('keydown', (e) => {
+        if (els.gameScreen.classList.contains('hidden')) return;
+        if (els.unlockModal.classList.contains('open')) {
+          if (e.key === 'Enter' || e.key === ' ') closeUnlockModal();
+          return;
+        }
+        if (els.galleryModal.classList.contains('open') || els.victoryModal.classList.contains('open') || els.switchModal.classList.contains('open')) return;
+        if (e.key >= '0' && e.key <= '9') {
+          const btn = els.keypadGrid.querySelector(`[data-key="${e.key}"]`);
+          if (btn) btn.click();
+        } else if (e.key === 'Backspace') {
+          els.keypadGrid.querySelector('[data-key="del"]').click();
+        } else if (e.key === 'Enter') {
+          els.keypadGrid.querySelector('[data-key="submit"]').click();
+        }
+      });
+
+      els.towerScroll.addEventListener('scroll', () => {
+        els.btnScrollTop.classList.toggle('hidden', els.towerScroll.scrollTop <= 70);
+      }, { passive: true });
+      els.btnScrollTop.addEventListener('click', () => { sound.playTap(); scrollToTowerTop(true); });
+
+      els.btnApplyUnlock.addEventListener('click', () => { sound.playTap(); closeUnlockModal(); });
+      els.btnGallery.addEventListener('click', openGalleryModal);
+      els.btnCloseGallery.addEventListener('click', () => { sound.playTap(); closeGalleryModal(); });
+      els.galleryModal.addEventListener('click', (e) => { if (e.target === els.galleryModal) closeGalleryModal(); });
+      els.btnAutoSkin.addEventListener('click', () => {
+        sound.playTap();
+        state.autoLatestSkin = !state.autoLatestSkin;
+        if (state.autoLatestSkin) state.selectedSkinId = state.unlockedMaxSkin;
+        updateHUD();
+        saveProgress();
+        renderGallery();
+      });
+      els.galleryGrid.addEventListener('click', (e) => {
+        const item = e.target.closest('.skin-item[data-skin-id]');
+        if (!item) return;
+        sound.playTap();
+        const skinId = Number(item.dataset.skinId);
+        state.selectedSkinId = skinId;
+        state.autoLatestSkin = (skinId === state.unlockedMaxSkin);
+        updateHUD();
+        saveProgress();
+        renderGallery();
+      });
+
+      els.btnAdmireTower.addEventListener('click', () => {
+        sound.playTap();
+        els.victoryModal.classList.remove('open');
+        showCompletedDockState();
+      });
+      els.btnPlayAgain.addEventListener('click', () => {
+        sound.playTap();
+        els.victoryModal.classList.remove('open');
+        showScreen('setup');
+      });
+
+      initStars();
+      refreshResumeCard();
+    })();
+  </script>
+</body>
+</html>
