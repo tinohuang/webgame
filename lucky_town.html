@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>骰子街 MACHI KORO｜多人輪流桌遊網頁版</title>
-  <meta name="description" content="完全依照桌遊《骰子街 MACHI KORO》官方繁體中文規則製作的多人輪流操作手機網頁遊戲，原版極簡幾何繪本風格、簡潔大字介面。" />
+  <title>幸運小鎮 Lucky Town｜多人輪流桌遊網頁版</title>
+  <meta name="description" content="支援 2～4 人同機輪流與電腦對戰的手機網頁桌遊《幸運小鎮 Lucky Town》，極簡幾何繪本風格、簡潔大字介面，擲骰建設產業並搶先完成四座地標。" />
   <style>
     body {
       --paper-bg: #F6F1E3;
@@ -1238,8 +1238,8 @@
   <div id="app" class="app-shell">
     <header class="top-header" id="top-header">
       <div class="brand-title">
-        <span class="brand-logo-badge">骰子街</span>
-        <span class="brand-sub" id="turn-counter-badge">MACHI KORO</span>
+        <span class="brand-logo-badge">幸運小鎮</span>
+        <span class="brand-sub" id="turn-counter-badge">LUCKY TOWN</span>
       </div>
       <div class="header-actions">
         <button type="button" class="icon-btn" id="btn-sound" aria-label="切換音效">🔊</button>
@@ -1277,8 +1277,8 @@
           <polygon points="304,36 290,62 318,62" fill="#2F8F5B"/>
           <rect x="301" y="62" width="6" height="12" fill="#8B5A2B"/>
         </svg>
-        <h1 class="hero-h1">骰子街</h1>
-        <div class="hero-en">MACHI KORO</div>
+        <h1 class="hero-h1">幸運小鎮</h1>
+        <div class="hero-en">LUCKY TOWN</div>
         <p class="hero-tagline">擲出好運、建設產業，搶先完成 4 座地標！</p>
       </section>
 
@@ -1305,13 +1305,13 @@
           </button>
           <button type="button" class="mode-btn" data-mode="variant10">
             <span class="mode-btn-title">隨機 10 種市場</span>
-            <span class="mode-btn-desc">官方變體：牌庫翻出 10 種，售完自動補牌</span>
+            <span class="mode-btn-desc">變體玩法：牌庫翻出 10 種，售完自動補牌</span>
           </button>
         </div>
       </section>
 
       <button type="button" id="btn-start-game" class="primary-cta-btn">
-        🎲 開始建設骰子街！
+        🎲 開始建設幸運小鎮！
       </button>
     </main>
 
@@ -1601,7 +1601,7 @@
         turnEvents: [],
         coinDeltas: players.map(() => 0),
         winnerIndex: null,
-        logs: [{ turn: 1, playerIndex: startIdx, type: 'system', text: `歡迎來到骰子街！由【${players[startIdx].name}】開始第 1 回合。` }]
+        logs: [{ turn: 1, playerIndex: startIdx, type: 'system', text: `歡迎來到幸運小鎮！由【${players[startIdx].name}】開始第 1 回合。` }]
       };
       if (marketMode === 'variant10') replenishVariantMarket(state);
       return state;
@@ -1874,7 +1874,7 @@
         state.phase = 'GAME_OVER';
         state.winnerIndex = state.activePlayerIndex;
         state.extraTurnPending = false;
-        addLog(state, 'win', `🏆 恭喜【${player.name}】率先完成全部四座地標，贏得骰子街勝利！`);
+        addLog(state, 'win', `🏆 恭喜【${player.name}】率先完成全部四座地標，贏得幸運小鎮勝利！`);
         return state;
       }
       if (state.marketMode === 'variant10') replenishVariantMarket(state);
@@ -2059,7 +2059,7 @@
       return { action: 'pass' };
     }
 
-    const STORAGE_KEY = 'machi_koro_saved_game_v1';
+    const STORAGE_KEY = 'lucky_town_saved_game_v1';
     const uiState = {
       setupPlayerCount: 3,
       setupMarketMode: 'standard',
@@ -2174,7 +2174,7 @@
       document.getElementById('bottom-bar').classList.add('hidden');
       document.getElementById('btn-logs').classList.add('hidden');
       document.getElementById('btn-new-game').classList.add('hidden');
-      document.getElementById('turn-counter-badge').textContent = 'MACHI KORO';
+      document.getElementById('turn-counter-badge').textContent = 'LUCKY TOWN';
 
       const saved = loadSavedGameFromStorage();
       const resumeBtn = document.getElementById('btn-resume-saved');
@@ -2696,7 +2696,7 @@
 
     function openRulesModal() {
       openModalHTML(`
-        <div class="modal-close-row"><h3 class="modal-title">📖 官方規則速覽</h3><button type="button" class="close-pill-btn" data-close-modal>關閉 ✕</button></div>
+        <div class="modal-close-row"><h3 class="modal-title">📖 遊戲規則速覽</h3><button type="button" class="close-pill-btn" data-close-modal>關閉 ✕</button></div>
         <div class="rule-block">
           <h4>🏆 獲勝條件</h4>
           <p>每位市長起始擁有 <strong>3 元</strong>、1 座<strong>小麥田</strong>、1 間<strong>麵包店</strong>，以及 4 座興建中的<strong>地標</strong>。最先將自己 <strong>4 座地標全部完工</strong>的玩家立刻獲勝！</p>
@@ -2733,7 +2733,7 @@
     function openNewGameConfirmModal() {
       openModalHTML(`
         <div class="modal-close-row"><h3 class="modal-title">🔄 開啟新對局？</h3><button type="button" class="close-pill-btn" data-close-modal>取消</button></div>
-        <p style="font-size:17px;font-weight:800;color:var(--ink-body);margin:6px 0 18px;">確定要結束目前的骰子街對局，返回開局設定畫面嗎？</p>
+        <p style="font-size:17px;font-weight:800;color:var(--ink-body);margin:6px 0 18px;">確定要結束目前的幸運小鎮對局，返回開局設定畫面嗎？</p>
         <div class="roll-btn-group two-choices">
           <button type="button" class="roll-action-btn" style="background:var(--mk-red);border-color:#9C2B23;box-shadow:0 4px 0 #7A1F19;" id="btn-confirm-reset">確定開新局</button>
           <button type="button" class="roll-action-btn keep-btn" data-close-modal>繼續遊玩</button>
