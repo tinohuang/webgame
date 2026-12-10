@@ -1,0 +1,3912 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>王國製圖師 Cartographers｜單人紙筆桌遊網頁版</title>
+  <meta name="description" content="完全依照桌遊《王國製圖師 Cartographers》官方繁體中文單人規則製作的手機網頁遊戲。支援荒野(A)與荒地(B)雙地圖、完整16張計分法令、13張探索牌與4張伏兵牌。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23FAF5E8' stroke='%23B5A484' stroke-width='4'/%3E%3Cpolygon points='32,8 37,27 56,32 37,37 32,56 27,37 8,32 27,27' fill='%23C24B3B'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23FFFDF7' stroke='%235A4628' stroke-width='2'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-desk: #EDE5D4;
+      --paper: #FAF5E8;
+      --paper-card: #FFFDF7;
+      --paper-soft: #F2EBD9;
+      --border: #D6C9AE;
+      --border-strong: #B5A484;
+      --shadow-ink: rgba(54, 42, 26, 0.14);
+
+      --ink: #241E17;
+      --ink-body: #4A4035;
+      --ink-muted: #7C7060;
+
+      /* Terrains */
+      --forest: #2F7D4E;
+      --forest-bg: #D5ECDC;
+      --forest-bd: #88C5A0;
+
+      --village: #C24B3B;
+      --village-bg: #F8DBD5;
+      --village-bd: #E2998E;
+
+      --farm: #C68A18;
+      --farm-bg: #F9ECC7;
+      --farm-bd: #DFBF6B;
+
+      --water: #2576B3;
+      --water-bg: #D4E9F8;
+      --water-bd: #85BCE2;
+
+      --monster: #7B3487;
+      --monster-bg: #EAD8EE;
+      --monster-bd: #BC8AC6;
+
+      --mountain: #5B5349;
+      --mountain-bg: #DBD2C2;
+      --mountain-bd: #A89C89;
+
+      --wasteland: #3D3731;
+      --wasteland-bg: #544C44;
+
+      --gold: #D98A16;
+      --gold-bg: #FEF5DA;
+      --danger: #C93A3A;
+      --ok: #267E4C;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg-desk);
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(255, 251, 240, 0.7), transparent 55%),
+        radial-gradient(circle at 85% 100%, rgba(196, 179, 146, 0.35), transparent 55%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== START SCREEN ==================== */
+    #startScreen {
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px calc(24px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .start-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .back-hub-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-body);
+      text-decoration: none;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .back-hub-link:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--border); }
+
+    .hero-card {
+      background: var(--paper-card);
+      border: 2px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      text-align: center;
+      box-shadow: 0 4px 0 var(--border), 0 10px 24px var(--shadow-ink);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-crest {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 8px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .hero-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .hero-terrains {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hero-terrain-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin: 0 0 8px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .map-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .map-choice {
+      background: var(--paper-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      box-shadow: 0 3px 0 var(--border);
+    }
+
+    .map-choice.selected {
+      border-color: var(--forest);
+      background: #FAFDF7;
+      box-shadow: 0 3px 0 var(--forest), 0 0 0 2px rgba(47, 125, 78, 0.15);
+    }
+
+    .map-choice:active { transform: translateY(1px); }
+
+    .map-choice-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: var(--paper);
+    }
+
+    .map-choice-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .map-choice-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .map-best-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--gold-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #EBD08A;
+    }
+
+    .start-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--forest);
+      color: #FFFDF8;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 0 #1F5B37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1F5B37;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--paper-card);
+      color: var(--ink-body);
+      border: 1.5px solid var(--border-strong);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 3px 0 var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    /* ==================== GAME SHELL (MOBILE-FIRST) ==================== */
+    #gameScreen {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 6px 8px calc(8px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 6px;
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .season-pill {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .season-spring { background: #E9F7EC; border-color: #8FCAA0; color: #246941; }
+    .season-summer { background: #FEF4DB; border-color: #E5BD67; color: #9A640D; }
+    .season-fall   { background: #FBE9DF; border-color: #DF9A78; color: #9F431B; }
+    .season-winter { background: #E7F2FA; border-color: #8BBCE0; color: #1E5F8F; }
+
+    .time-track-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      background: var(--paper-soft);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ink-body);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .time-pips {
+      display: flex;
+      gap: 1.5px;
+      align-items: center;
+    }
+
+    .time-pip {
+      width: 5px;
+      height: 9px;
+      border-radius: 1.5px;
+      background: #DDD2BC;
+      transition: background 0.2s;
+    }
+
+    .time-pip.filled { background: #C26B28; }
+    .time-pip.over   { background: var(--danger); }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 5px;
+      border-radius: 7px;
+      background: var(--paper-soft);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stat-chip.coins { color: #9A630A; background: var(--gold-bg); border-color: #E7CB82; }
+    .stat-chip.score { color: var(--ink); }
+
+    .icon-btn {
+      width: 27px;
+      height: 27px;
+      border-radius: 7px;
+      background: var(--paper-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: var(--ink-body);
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* 4 Edict Mini-Cards Strip */
+    .edict-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .edict-mini {
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 4px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      opacity: 0.72;
+    }
+
+    .edict-mini.active-season {
+      opacity: 1;
+      border-color: var(--gold);
+      background: #FFFDF5;
+      box-shadow: 0 2px 0 #DFB662;
+    }
+
+    .edict-mini.inspected {
+      opacity: 1;
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(36, 30, 23, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .edict-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .edict-letter {
+      width: 17px;
+      height: 17px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--paper-soft);
+      color: var(--ink-body);
+      border: 1px solid var(--border-strong);
+    }
+
+    .edict-mini.active-season .edict-letter {
+      background: var(--gold);
+      color: #FFFDF7;
+      border-color: #B8720C;
+    }
+
+    .edict-live-pts {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--forest);
+    }
+
+    .edict-diagram-box {
+      width: 58px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .edict-diagram-box svg,
+    .inspect-banner-diag svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .edict-mini-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.15;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .edict-solo-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      line-height: 1;
+    }
+
+    /* Inspect Banner (when tapping an edict) */
+    .inspect-banner {
+      background: #2C251D;
+      color: #FAF5E8;
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.35;
+      animation: fadeSlideIn 0.16s ease;
+    }
+
+    .inspect-banner-diag {
+      width: 58px;
+      height: 40px;
+      background: var(--paper-card);
+      border-radius: 7px;
+      padding: 3px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inspect-banner-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .inspect-banner-title {
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .inspect-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFF;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==================== 11x11 MAP SHEET ==================== */
+    .map-frame {
+      background: var(--paper-card);
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 3px 0 var(--border), 0 6px 16px var(--shadow-ink);
+      position: relative;
+    }
+
+    .map-sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .coin-track-mini {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .coin-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.2px solid #C6AE7A;
+      background: var(--paper-soft);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .coin-dot.filled {
+      background: radial-gradient(circle at 35% 35%, #FFE07D, #D98A16);
+      border-color: #9F6208;
+    }
+
+    .coin-dot.pop {
+      animation: coinPop 0.45s ease;
+    }
+
+    .map-grid-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: min(50dvh, 430px);
+      margin: 0 auto;
+      position: relative;
+      touch-action: none;
+    }
+
+    .map-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      grid-template-rows: repeat(11, 1fr);
+      background: #D3C5AA;
+      gap: 1px;
+      border: 2px solid #9F8E70;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cell {
+      position: relative;
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background-color 0.12s;
+    }
+
+    .cell svg.terrain-svg {
+      width: 82%;
+      height: 82%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .cell.t-forest    { background: var(--forest-bg); }
+    .cell.t-village   { background: var(--village-bg); }
+    .cell.t-farm      { background: var(--farm-bg); }
+    .cell.t-water     { background: var(--water-bg); }
+    .cell.t-monster   { background: var(--monster-bg); }
+    .cell.t-mountain  { background: var(--mountain-bg); }
+    .cell.t-wasteland { background: var(--wasteland-bg); }
+
+    /* Ruins watermark when empty */
+    .cell.is-ruin.t-empty::after {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border: 1.5px dashed rgba(154, 122, 68, 0.55);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* Small corner ruins marker when filled so Golden Granary is always visible */
+    .ruin-corner-mark {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* Ruins active pulse */
+    .cell.ruin-required {
+      box-shadow: inset 0 0 0 2px #E09A1B;
+      background: #FDF1CE;
+      animation: ruinPulse 1.3s ease-in-out infinite;
+    }
+
+    /* Mountain surrounded coin indicator */
+    .mtn-coin-badge {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #E8D9B5;
+      border: 1px solid #967D4B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .mtn-coin-badge.claimed {
+      background: #F4B93B;
+      border-color: #8C5606;
+    }
+
+    /* Monster adjacent empty penalty dot */
+    .monster-threat {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 1.5px rgba(250, 245, 232, 0.9);
+      pointer-events: none;
+    }
+
+    /* Ghost placement overlay */
+    .cell.ghost-valid {
+      box-shadow: inset 0 0 0 2.5px #1E824C !important;
+      z-index: 3;
+    }
+
+    .cell.ghost-invalid {
+      box-shadow: inset 0 0 0 2.5px #D63333 !important;
+      background: rgba(214, 51, 51, 0.25) !important;
+      z-index: 3;
+    }
+
+    .ghost-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.86;
+    }
+
+    .ghost-overlay svg {
+      width: 82%;
+      height: 82%;
+    }
+
+    /* Ambush preview cell */
+    .cell.ambush-preview {
+      background: rgba(123, 52, 135, 0.36) !important;
+      box-shadow: inset 0 0 0 2.5px #7B3487 !important;
+      animation: ambushPulse 0.9s ease-in-out infinite;
+      z-index: 4;
+    }
+
+    /* Edict score highlight */
+    .cell.edict-hl {
+      box-shadow: inset 0 0 0 2.5px #E59400 !important;
+      z-index: 5;
+    }
+
+    .cell.edict-hl::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 200, 56, 0.34);
+      pointer-events: none;
+    }
+
+    /* Just-placed pop animation */
+    .cell.just-placed {
+      animation: placePop 0.26s ease-out;
+    }
+
+    /* Floating toast on map */
+    .map-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(36, 30, 23, 0.9);
+      color: #FFFDF7;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 20;
+      white-space: nowrap;
+      animation: toastPop 0.2s ease;
+    }
+
+    /* ==================== BOTTOM CONTROL DOCK ==================== */
+    .card-dock {
+      background: var(--paper-card);
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 10px 9px;
+      box-shadow: 0 3px 0 var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .card-dock.ambush-mode {
+      border-color: var(--monster);
+      background: #FCF6FD;
+      box-shadow: 0 3px 0 #B37DC0;
+    }
+
+    .card-dock.ruins-mode {
+      border-color: #D98A16;
+      box-shadow: 0 3px 0 #DFB662;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #2E261E;
+      color: #FFFDF7;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .card-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tag-ruin {
+      background: #FEF0C7;
+      color: #9A5B06;
+      border: 1px solid #E5B95C;
+    }
+
+    .tag-fallback {
+      background: #FDE8E8;
+      color: #A62626;
+      border: 1px solid #E8A2A2;
+    }
+
+    .tag-ambush {
+      background: #EFE0F4;
+      color: #6B2378;
+      border: 1px solid #C695D0;
+    }
+
+    .tag-season-end {
+      background: #FFF1DB;
+      color: #9C4E07;
+      border: 1px solid #E3A75A;
+    }
+
+    #cardTagSlot {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Options selector row */
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .opt-card {
+      flex: 1;
+      max-width: 170px;
+      min-height: 54px;
+      background: var(--paper-soft);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      position: relative;
+      transition: border-color 0.12s, background 0.12s, transform 0.1s;
+    }
+
+    .opt-card.selected {
+      background: #FFFDF7;
+      border-color: var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .opt-card:active { transform: scale(0.97); }
+
+    .opt-coin-badge {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      background: #F4B93B;
+      color: #4D2C00;
+      border: 1.5px solid #965D07;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      line-height: 1.2;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    .opt-terrain-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--paper-soft);
+      min-width: 52px;
+      transition: transform 0.1s, border-color 0.12s;
+    }
+
+    .opt-terrain-pill.selected {
+      background: #FFFDF7;
+      border-color: var(--ink);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .opt-terrain-pill svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .opt-terrain-pill span {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .mini-poly-svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Action buttons row */
+    .action-row {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .tool-btn {
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 10px;
+      background: var(--paper-soft);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 2px 0 var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .tool-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .confirm-btn {
+      height: 42px;
+      border-radius: 10px;
+      background: var(--forest);
+      color: #FFFDF7;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 3px 0 #1F5B37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .confirm-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1F5B37;
+    }
+
+    .confirm-btn.ambush-btn {
+      background: var(--monster);
+      box-shadow: 0 3px 0 #53205C;
+    }
+
+    .confirm-btn.ambush-btn:active:not(:disabled) {
+      box-shadow: 0 1px 0 #53205C;
+    }
+
+    .dock-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .dock-hint.error { color: var(--danger); }
+    .dock-hint.good  { color: var(--forest); }
+
+    /* Ambush info box inside dock */
+    .ambush-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F4E6F8;
+      border: 1.5px solid #CFA4D9;
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .ambush-corner-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ambush-desc {
+      font-size: 12px;
+      font-weight: 700;
+      color: #531F5D;
+      line-height: 1.3;
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 22, 16, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--paper-card);
+      border: 2px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 12px 32px rgba(20, 14, 8, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .modal-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--paper-soft);
+      border: 1px solid var(--border);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-body);
+    }
+
+    /* Season score breakdown grid */
+    .score-quad {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .score-box {
+      background: var(--paper-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .score-box-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .score-box-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-body);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-box-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .score-box.pos .score-box-val { color: var(--forest); }
+    .score-box.coin .score-box-val { color: #B4700C; }
+    .score-box.neg .score-box-val { color: var(--danger); }
+
+    .season-subtotal-bar {
+      background: #2C251D;
+      color: #FFFDF7;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+    }
+
+    .season-ledger {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .ledger-cell {
+      background: var(--paper-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .ledger-cell.done { background: #FFFDF7; border-color: var(--border-strong); }
+    .ledger-cell.current { border-color: var(--gold); background: var(--gold-bg); }
+    .ledger-season { font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+    .ledger-val { font-size: 16px; font-weight: 900; color: var(--ink); margin-top: 2px; }
+
+    /* Final Solo Title Card */
+    .royal-seal {
+      background: linear-gradient(145deg, #FEF6DE, #F4E0AD);
+      border: 2px solid #C89328;
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .royal-badge { font-size: 34px; line-height: 1; margin-bottom: 4px; }
+    .royal-title { font-size: 22px; font-weight: 900; color: #543305; }
+    .royal-en { font-size: 11px; font-weight: 700; color: #8A6120; letter-spacing: 0.06em; margin-top: 2px; }
+
+    .solo-math-box {
+      background: var(--paper-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .math-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--ink-body);
+    }
+
+    .math-row.total {
+      border-top: 1.5px dashed var(--border-strong);
+      padding-top: 6px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .title-ladder {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .ladder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 7px;
+      border-radius: 7px;
+      background: var(--paper-soft);
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .ladder-item.earned {
+      background: #2C251D;
+      color: #FFE499;
+    }
+
+    /* Visual Rules Guide Modal */
+    .guide-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--paper-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .guide-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--paper-card);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+
+    .guide-body {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ink-body);
+    }
+
+    .guide-body b { color: var(--ink); }
+
+    /* Deck History Drawer */
+    .deck-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .deck-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--paper-soft);
+      border: 1px solid var(--border);
+    }
+
+    .deck-chip.ambush { background: var(--monster-bg); border-color: var(--monster-bd); color: #5D2168; }
+    .deck-chip.ruin   { background: var(--gold-bg); border-color: #E2BE68; color: #8A5408; }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes toastPop { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes placePop { 0% { transform: scale(0.76); } 65% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    @keyframes coinPop { 0% { transform: scale(1); } 50% { transform: scale(1.65); } 100% { transform: scale(1); } }
+    @keyframes ruinPulse {
+      0%, 100% { box-shadow: inset 0 0 0 2px #E09A1B; }
+      50%      { box-shadow: inset 0 0 0 3px #B86F05, inset 0 0 8px rgba(224,154,27,0.45); }
+    }
+    @keyframes ambushPulse {
+      0%, 100% { box-shadow: inset 0 0 0 2px #7B3487; }
+      50%      { box-shadow: inset 0 0 0 3px #C0392B; }
+    }
+
+    /* Compact phone tuning (e.g. iPhone SE 375x667) */
+    @media (max-height: 700px) {
+      #gameScreen { gap: 4px; padding-top: 4px; }
+      .edict-diagram-box { width: 50px; height: 31px; }
+      .edict-mini { padding: 3px 3px 4px; }
+      .map-frame { padding: 4px; }
+      .map-sheet-bar { padding-bottom: 3px; }
+      .card-dock { padding: 6px 8px 7px; gap: 5px; }
+      .opt-card { min-height: 46px; }
+      .tool-btn, .confirm-btn { height: 38px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== START / SETUP SCREEN ==================== -->
+  <main id="startScreen">
+    <div class="start-topbar">
+      <a href="./index.html" class="back-hub-link">← 遊戲首頁</a>
+      <button id="startSoundBtn" class="icon-btn" title="音效開關" aria-label="音效開關">🔊</button>
+    </div>
+
+    <section class="hero-card">
+      <div class="hero-crest" id="heroCrest"></div>
+      <h1 class="hero-title">王國製圖師</h1>
+      <p class="hero-sub">CARTOGRAPHERS · SOLO</p>
+      <div class="hero-terrains" id="heroTerrains"></div>
+    </section>
+
+    <section>
+      <div class="section-label">
+        <span>選擇地圖</span>
+        <span style="font-size:11px;font-weight:600">11×11 官方雙面圖紙</span>
+      </div>
+      <div class="map-picker">
+        <button class="map-choice selected" id="pickMapA" data-map="A">
+          <div class="map-choice-preview" id="previewMapA"></div>
+          <div class="map-choice-name">地圖 A · 荒野</div>
+          <div class="map-choice-meta">高山 5 · 遺跡 6</div>
+          <div class="map-best-pill hidden" id="bestMapA"></div>
+        </button>
+        <button class="map-choice" id="pickMapB" data-map="B">
+          <div class="map-choice-preview" id="previewMapB"></div>
+          <div class="map-choice-name">地圖 B · 荒地</div>
+          <div class="map-choice-meta">中央裂谷 7 · 高山 5</div>
+          <div class="map-best-pill hidden" id="bestMapB"></div>
+        </button>
+      </div>
+    </section>
+
+    <div class="start-actions">
+      <button id="startGameBtn" class="btn-primary">🧭 開始探索</button>
+      <button id="openGuideStartBtn" class="btn-secondary">📖 圖解規則</button>
+    </div>
+  </main>
+
+  <!-- ==================== GAMEPLAY SCREEN ==================== -->
+  <div id="gameScreen" class="hidden">
+    <!-- Top HUD -->
+    <header class="hud-bar">
+      <div style="display:flex;align-items:center;gap:5px">
+        <div id="seasonPill" class="season-pill season-spring">🌸 春季</div>
+        <button id="timeTrackBtn" class="time-track-btn" title="本季已翻探索牌">
+          <span id="timeLabel">0/8</span>
+          <span id="timePips" class="time-pips"></span>
+        </button>
+      </div>
+      <div class="hud-stats">
+        <div class="stat-chip coins" id="hudCoins" title="金幣（每季計分 +1★）">🪙 0</div>
+        <div class="stat-chip score" id="hudScore" title="累積聲望">★ 0</div>
+        <button id="soundToggleBtn" class="icon-btn" title="音效" aria-label="音效">🔊</button>
+        <button id="guideBtn" class="icon-btn" title="規則圖解" aria-label="規則圖解">?</button>
+        <button id="menuBtn" class="icon-btn" title="選單" aria-label="選單">☰</button>
+      </div>
+    </header>
+
+    <!-- 4 Edict Scoring Cards -->
+    <section class="edict-strip" id="edictStrip" aria-label="女王法令計分牌"></section>
+
+    <!-- Optional Inspected Edict Banner -->
+    <div id="inspectBanner" class="inspect-banner hidden">
+      <div id="inspectDiag" class="inspect-banner-diag"></div>
+      <div class="inspect-banner-text">
+        <div class="inspect-banner-title" id="inspectTitle"></div>
+        <div id="inspectDesc"></div>
+      </div>
+      <button id="inspectCloseBtn" class="inspect-close" aria-label="關閉">✕</button>
+    </div>
+
+    <!-- 11x11 Map Sheet -->
+    <section class="map-frame">
+      <div class="map-sheet-bar">
+        <span id="mapSideLabel">地圖 A · 荒野</span>
+        <div style="display:flex;align-items:center;gap:5px">
+          <span>🪙</span>
+          <div class="coin-track-mini" id="coinTrack"></div>
+        </div>
+      </div>
+      <div class="map-grid-wrap" id="mapGridWrap">
+        <div class="map-grid" id="mapGrid"></div>
+        <div id="mapToast" class="map-toast hidden"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Active Card & Controls -->
+    <section class="card-dock" id="cardDock">
+      <div class="card-top-row">
+        <div class="card-title-group">
+          <span class="time-badge" id="cardTimeBadge">⏳ 1</span>
+          <span class="card-name" id="cardName">大河</span>
+        </div>
+        <div id="cardTagSlot"></div>
+      </div>
+
+      <div id="dockMiddle"></div>
+
+      <div id="dockHint" class="dock-hint">點擊或拖曳地圖放置形狀</div>
+
+      <div class="action-row" id="actionRow">
+        <button id="rotateBtn" class="tool-btn" aria-label="順時針旋轉">↻ 旋轉</button>
+        <button id="flipBtn" class="tool-btn" aria-label="水平翻轉">⇄ 翻轉</button>
+        <button id="confirmBtn" class="confirm-btn" disabled>✓ 繪製</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Season Scoring Modal -->
+  <div id="seasonModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="seasonModalTitle">🌸 春季結算</h2>
+        <button id="peekMapBtn" class="btn-secondary" style="width:auto;padding:5px 10px;font-size:12px">👁 看地圖</button>
+      </div>
+      <div class="score-quad" id="seasonScoreQuad"></div>
+      <div class="season-subtotal-bar">
+        <span>本季聲望</span>
+        <span id="seasonSubtotalVal" style="font-size:20px;color:#FFE28A">+0 ★</span>
+      </div>
+      <div class="season-ledger" id="seasonLedger"></div>
+      <button id="nextSeasonBtn" class="btn-primary">進入夏季 →</button>
+    </div>
+  </div>
+
+  <!-- Floating Return to Score Modal button when peeking map -->
+  <div id="peekReturnBar" class="hidden" style="position:fixed;bottom:calc(16px + var(--safe-bottom));left:50%;transform:translateX(-50%);z-index:110;width:min(360px,90vw)">
+    <button id="peekReturnBtn" class="btn-primary">← 返回結算畫面</button>
+  </div>
+
+  <!-- Final Solo Title Modal -->
+  <div id="endModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">👑 旅程結束 · 女王封賞</h2>
+        <button id="endPeekMapBtn" class="btn-secondary" style="width:auto;padding:5px 10px;font-size:12px">👁 看地圖</button>
+      </div>
+      <div class="royal-seal">
+        <div class="royal-badge" id="endBadge">👑</div>
+        <div class="royal-title" id="endTitle">傳奇製圖師</div>
+        <div class="royal-en" id="endTitleEn">Legendary Cartographer</div>
+      </div>
+      <div class="season-ledger" id="endLedger"></div>
+      <div class="solo-math-box" id="soloMathBox"></div>
+      <div class="title-ladder" id="titleLadder"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button id="playAgainBtn" class="btn-primary" style="font-size:15px;padding:12px">🧭 再玩一局</button>
+        <button id="backHomeBtn" class="btn-secondary" style="padding:12px">🗺 切換地圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visual Quick Guide Modal -->
+  <div id="guideModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">📖 規則速覽</h2>
+        <button class="modal-close-btn" data-close="guideModal">✕</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-step">
+          <div class="guide-icon">🗺️</div>
+          <div class="guide-body"><b>探索繪圖：</b>每回合翻開探索牌，選 1 種形狀與地形，自由<b>旋轉/翻轉</b>畫在空格（不可重疊高山、荒地或已有地形）。</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-icon">🏛️</div>
+          <div class="guide-body"><b>遺跡牌：</b>下一張探索牌須<b>覆蓋至少 1 格遺跡</b>。若無遺跡或無法合法覆蓋（或一般探索牌放不下），改畫 <b>1×1 任意地形</b>（不含高山）。</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-icon">🪙</div>
+          <div class="guide-body"><b>金幣（上限 14）：</b>選帶🪙形狀，或填滿高山上下左右 4 格立即獲 1 枚。<b>每季結算都會重複計分</b>！</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-icon">👾</div>
+          <div class="guide-body"><b>單人伏兵：</b>不旋轉翻轉，依牌右上角落與箭頭沿外圈向內掃描放置。每季結算，怪獸旁每個<b>空格 -1★</b>（不重複扣）。</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-icon">⏳</div>
+          <div class="guide-body"><b>四季結算：</b>時限滿立即計分——春 8(A·B)、夏 8(B·C)、秋 7(C·D)、冬 6(D·A)。點上方法令卡可<b>即時高亮計分格</b>！</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-icon">👑</div>
+          <div class="guide-body"><b>單人稱號：</b>冬季結束，總聲望減去 4 張法令牌的<b>單人目標值總和</b>，依評等獲女王吉娜封賞稱號。</div>
+        </div>
+      </div>
+      <button class="btn-primary" data-close="guideModal" style="padding:11px;font-size:15px">了解！</button>
+    </div>
+  </div>
+
+  <!-- Revealed Cards & Deck Status Modal -->
+  <div id="deckModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">🃏 本季翻牌紀錄</h2>
+        <button class="modal-close-btn" data-close="deckModal">✕</button>
+      </div>
+      <div id="deckStatusSummary" style="font-size:12.5px;color:var(--ink-body);font-weight:700"></div>
+      <div class="deck-list" id="deckRevealedList"></div>
+      <button class="btn-secondary" data-close="deckModal">關閉</button>
+    </div>
+  </div>
+
+  <!-- Game Menu Modal -->
+  <div id="menuModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">⚙️ 遊戲選單</h2>
+        <button class="modal-close-btn" data-close="menuModal">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button id="menuScoreSheetBtn" class="btn-secondary">📊 查看四季計分表</button>
+        <button id="menuRestartBtn" class="btn-secondary">🔄 重新開始新局</button>
+        <button id="menuSwitchMapBtn" class="btn-secondary">🗺 返回標題切換地圖</button>
+        <a href="./index.html" class="btn-secondary" style="text-decoration:none">🏠 回到遊戲首頁</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mid-game Score Sheet Modal -->
+  <div id="sheetModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">📊 四季聲望表</h2>
+        <button class="modal-close-btn" data-close="sheetModal">✕</button>
+      </div>
+      <div id="sheetBody" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button class="btn-secondary" data-close="sheetModal">關閉</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =====================================================================
+     * 1. OFFICIAL CARTOGRAPHERS BASE GAME DATA (100% RULEBOOK ACCURATE)
+     * ===================================================================== */
+    const GRID_SIZE = 11;
+    const MAX_COINS = 14;
+    const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    const MAPS = {
+      A: {
+        id: 'A',
+        name: '地圖 A · 荒野',
+        mountains: [[1, 3], [2, 8], [5, 5], [8, 2], [9, 7]],
+        ruins: [[1, 5], [2, 1], [2, 9], [8, 1], [8, 9], [9, 5]],
+        wastelands: []
+      },
+      B: {
+        id: 'B',
+        name: '地圖 B · 荒地',
+        mountains: [[1, 8], [2, 3], [7, 5], [8, 9], [9, 2]],
+        ruins: [[1, 6], [2, 2], [4, 6], [6, 1], [7, 8], [9, 3]],
+        wastelands: [[3, 5], [4, 4], [4, 5], [5, 4], [5, 5], [5, 6], [6, 5]]
+      }
+    };
+
+    const SEASONS = [
+      { id: 'spring', name: '春季', icon: '🌸', threshold: 8, edicts: [0, 1], css: 'season-spring' },
+      { id: 'summer', name: '夏季', icon: '☀️', threshold: 8, edicts: [1, 2], css: 'season-summer' },
+      { id: 'fall',   name: '秋季', icon: '🍂', threshold: 7, edicts: [2, 3], css: 'season-fall' },
+      { id: 'winter', name: '冬季', icon: '❄️', threshold: 6, edicts: [3, 0], css: 'season-winter' }
+    ];
+
+    const TERRAIN_INFO = {
+      forest:    { name: '森林', color: '#2F7D4E', bg: '#D5ECDC' },
+      village:   { name: '村莊', color: '#C24B3B', bg: '#F8DBD5' },
+      farm:      { name: '農場', color: '#C68A18', bg: '#F9ECC7' },
+      water:     { name: '湖泊', color: '#2576B3', bg: '#D4E9F8' },
+      monster:   { name: '怪獸', color: '#7B3487', bg: '#EAD8EE' },
+      mountain:  { name: '高山', color: '#5B5349', bg: '#DBD2C2' },
+      wasteland: { name: '荒地', color: '#3D3731', bg: '#544C44' }
+    };
+
+    const PLAYABLE_TERRAINS = ['forest', 'village', 'farm', 'water', 'monster'];
+    const SCORING_TERRAIN_TYPES = new Set(['forest', 'village', 'farm', 'water', 'mountain', 'monster']);
+
+    // Official 13 Explore Cards
+    const EXPLORE_CARDS = [
+      {
+        id: 'great_river', name: '大河', time: 1, type: 'explore',
+        options: [
+          { terrain: 'water', shape: [[0,0],[1,0],[2,0]], hasCoin: true },
+          { terrain: 'water', shape: [[0,2],[1,1],[1,2],[2,0],[2,1]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'farmland', name: '農田', time: 1, type: 'explore',
+        options: [
+          { terrain: 'farm', shape: [[0,0],[1,0]], hasCoin: true },
+          { terrain: 'farm', shape: [[0,1],[1,0],[1,1],[1,2],[2,1]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'hamlet', name: '聚落', time: 1, type: 'explore',
+        options: [
+          { terrain: 'village', shape: [[0,0],[1,0],[1,1]], hasCoin: true },
+          { terrain: 'village', shape: [[0,0],[0,1],[0,2],[1,0],[1,1]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'forgotten_forest', name: '遺忘的森林', time: 1, type: 'explore',
+        options: [
+          { terrain: 'forest', shape: [[0,0],[1,1]], hasCoin: true },
+          { terrain: 'forest', shape: [[0,0],[1,0],[1,1],[2,1]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'hinterland_stream', name: '腹地溪流', time: 2, type: 'explore',
+        options: [
+          { terrain: 'farm',  shape: [[0,0],[0,1],[0,2],[1,0],[2,0]], hasCoin: false },
+          { terrain: 'water', shape: [[0,0],[0,1],[0,2],[1,0],[2,0]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'homestead', name: '莊園', time: 2, type: 'explore',
+        options: [
+          { terrain: 'village', shape: [[0,0],[1,0],[1,1],[2,0]], hasCoin: false },
+          { terrain: 'farm',    shape: [[0,0],[1,0],[1,1],[2,0]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'orchard', name: '果園', time: 2, type: 'explore',
+        options: [
+          { terrain: 'forest', shape: [[0,0],[0,1],[0,2],[1,2]], hasCoin: false },
+          { terrain: 'farm',   shape: [[0,0],[0,1],[0,2],[1,2]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'treetop_village', name: '樹頂村莊', time: 2, type: 'explore',
+        options: [
+          { terrain: 'forest',  shape: [[0,2],[0,3],[1,0],[1,1],[1,2]], hasCoin: false },
+          { terrain: 'village', shape: [[0,2],[0,3],[1,0],[1,1],[1,2]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'marshlands', name: '沼澤地', time: 2, type: 'explore',
+        options: [
+          { terrain: 'forest', shape: [[0,0],[1,0],[1,1],[1,2],[2,0]], hasCoin: false },
+          { terrain: 'water',  shape: [[0,0],[1,0],[1,1],[1,2],[2,0]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'fishing_village', name: '漁村', time: 2, type: 'explore',
+        options: [
+          { terrain: 'village', shape: [[0,0],[0,1],[0,2],[0,3]], hasCoin: false },
+          { terrain: 'water',   shape: [[0,0],[0,1],[0,2],[0,3]], hasCoin: false }
+        ]
+      },
+      {
+        id: 'rift_lands', name: '時空裂隙', time: 0, type: 'rift',
+        options: PLAYABLE_TERRAINS.map(t => ({ terrain: t, shape: [[0,0]], hasCoin: false }))
+      },
+      { id: 'temple_ruins',  name: '神廟遺跡', time: 0, type: 'ruins', options: [] },
+      { id: 'outpost_ruins', name: '哨塔遺跡', time: 0, type: 'ruins', options: [] }
+    ];
+
+    // Official 4 Ambush Cards (Solo start corner + spiral direction; NO rotate/flip in Solo)
+    const AMBUSH_CARDS = [
+      {
+        id: 'goblin_attack', name: '哥布林襲擊', time: 0, type: 'ambush',
+        shape: [[0,0],[1,1],[2,2]],
+        corner: 'BR', dir: 'ccw', cornerLabel: '右下 ↺ 逆時針'
+      },
+      {
+        id: 'bugbear_assault', name: '熊地精突襲', time: 0, type: 'ambush',
+        shape: [[0,0],[1,0],[0,2],[1,2]],
+        corner: 'TR', dir: 'cw', cornerLabel: '右上 ↻ 順時針'
+      },
+      {
+        id: 'kobold_onslaught', name: '狗頭人猛攻', time: 0, type: 'ambush',
+        shape: [[0,0],[1,0],[2,0],[1,1]],
+        corner: 'BL', dir: 'cw', cornerLabel: '左下 ↻ 順時針'
+      },
+      {
+        id: 'gnoll_raid', name: '豺狼人劫掠', time: 0, type: 'ambush',
+        shape: [[0,0],[0,1],[1,0],[2,0],[2,1]],
+        corner: 'TL', dir: 'ccw', cornerLabel: '左上 ↺ 逆時針'
+      }
+    ];
+
+    // Official Solo Mode Titles (Page 12 of Official Traditional Chinese Rulebook)
+    const SOLO_TITLES = [
+      { min: 30,  label: '30+', title: '傳奇製圖師',         en: 'Legendary Cartographer', badge: '👑' },
+      { min: 20,  label: '20',  title: '地圖大師',           en: 'Master Mapsmith',        badge: '🏆' },
+      { min: 10,  label: '10',  title: '四處奔走的地形測量員', en: 'Journeyman Topographer', badge: '🧭' },
+      { min: 0,   label: '0',   title: '學徒測量員',         en: 'Apprentice Surveyor',    badge: '📐' },
+      { min: -5,  label: '-5',  title: '業餘輔佐員',         en: 'Amateur Assessor',       badge: '✏️' },
+      { min: -10, label: '-10', title: '笨拙的助理',         en: 'Inept Assistant',        badge: '📜' },
+      { min: -20, label: '-20', title: '愚蠢的插畫家',       en: 'Dimwitted Doodler',      badge: '🪶' },
+      { min: -Infinity, label: '-30', title: '健忘的創作者', en: 'Oblivious Inkdrinker',   badge: '🫧' }
+    ];
+
+    /* =====================================================================
+     * 2. CRISP CUSTOM SVG ICONS & MINI SCORING DIAGRAMS
+     * ===================================================================== */
+    function terrainSvg(type, cls = 'terrain-svg') {
+      switch (type) {
+        case 'forest':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 4 L9 14 H13 L8 22 H24 L19 14 H23 Z" fill="#2F7D4E" stroke="#1C5332" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="14.2" y="22" width="3.6" height="5.5" rx="1" fill="#6E4B2A"/>
+          </svg>`;
+        case 'village':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 15 L16 6 L27 15 Z" fill="#C24B3B" stroke="#7E2A20" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="8.5" y="15" width="15" height="11.5" rx="1" fill="#F29B8B" stroke="#7E2A20" stroke-width="1.5"/>
+            <rect x="13.5" y="19.5" width="5" height="7" rx="0.8" fill="#7E2A20"/>
+          </svg>`;
+        case 'farm':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 27 V7" stroke="#9C660C" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="12" cy="11" rx="3.4" ry="1.8" transform="rotate(-30 12 11)" fill="#D9981E" stroke="#8C5B09" stroke-width="1"/>
+            <ellipse cx="20" cy="11" rx="3.4" ry="1.8" transform="rotate(30 20 11)" fill="#D9981E" stroke="#8C5B09" stroke-width="1"/>
+            <ellipse cx="11.5" cy="17" rx="3.8" ry="1.9" transform="rotate(-28 11.5 17)" fill="#E4A726" stroke="#8C5B09" stroke-width="1"/>
+            <ellipse cx="20.5" cy="17" rx="3.8" ry="1.9" transform="rotate(28 20.5 17)" fill="#E4A726" stroke="#8C5B09" stroke-width="1"/>
+            <ellipse cx="12" cy="22.5" rx="3.4" ry="1.7" transform="rotate(-24 12 22.5)" fill="#D9981E" stroke="#8C5B09" stroke-width="1"/>
+            <ellipse cx="20" cy="22.5" rx="3.4" ry="1.7" transform="rotate(24 20 22.5)" fill="#D9981E" stroke="#8C5B09" stroke-width="1"/>
+          </svg>`;
+        case 'water':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 12 Q10.5 7.5 16 12 T27 12" fill="none" stroke="#1F6EA8" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M5 18 Q10.5 13.5 16 18 T27 18" fill="none" stroke="#2D87C8" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M7 24 Q11.5 20.5 16 24 T25 24" fill="none" stroke="#1F6EA8" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`;
+        case 'monster':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M7 10 L10 5 L13 10 Q16 9 19 10 L22 5 L25 10 Q27 14 25 20 Q23 26 16 27 Q9 26 7 20 Q5 14 7 10 Z" fill="#82388F" stroke="#4D1A57" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="12.5" cy="16" r="2" fill="#FFE66D"/>
+            <circle cx="19.5" cy="16" r="2" fill="#FFE66D"/>
+            <path d="M12 22 L14 20 L16 22 L18 20 L20 22" fill="none" stroke="#FFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`;
+        case 'mountain':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M4 25 L13 8 L22 25 Z" fill="#7D7263" stroke="#473F36" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M14 25 L21 12 L28 25 Z" fill="#635A4F" stroke="#473F36" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M10.4 13 L13 8 L15.6 13 L14 12 L13 13.4 L12 12 Z" fill="#FAF5E8"/>
+          </svg>`;
+        case 'wasteland':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M6 6 L26 26 M26 6 L6 26 M16 5 L12 15 L20 18 L15 27" stroke="#26211D" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+          </svg>`;
+        case 'ruin':
+          return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M8 24 V13 M24 24 V13 M6 13 H26 M10 13 V9 H22 V13" fill="none" stroke="#9A7E4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 24 V17 A3 3 0 0 1 19 17 V24" fill="none" stroke="#9A7E4D" stroke-width="1.8"/>
+          </svg>`;
+        default:
+          return '';
+      }
+    }
+
+    function ruinCornerSvg() {
+      return `<svg class="ruin-corner-mark" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1" y="1" width="14" height="14" rx="3" fill="#FFFDF7" stroke="#9A7E4D" stroke-width="1.5"/>
+        <path d="M4 12 V6 H12 V12 M7 12 V9 A1 1 0 0 1 9 9 V12" fill="none" stroke="#8C6B32" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    function heroCrestSvg() {
+      return `<svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#FAF5E8" stroke="#B5A484" stroke-width="2.5"/>
+        <circle cx="40" cy="40" r="30" fill="none" stroke="#D6C9AE" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <polygon points="40,10 46,34 70,40 46,46 40,70 34,46 10,40 34,34" fill="#E8D8B5" stroke="#8A7045" stroke-width="1.5"/>
+        <polygon points="40,10 46,34 40,40" fill="#C24B3B"/>
+        <polygon points="40,70 34,46 40,40" fill="#2576B3"/>
+        <polygon points="70,40 46,46 40,40" fill="#2F7D4E"/>
+        <polygon points="10,40 34,34 40,40" fill="#D98A16"/>
+        <circle cx="40" cy="40" r="5.5" fill="#FFFDF7" stroke="#5A4628" stroke-width="2"/>
+      </svg>`;
+    }
+
+    // Mini polyomino preview SVG (for Explore / Ambush card options)
+    function polySvg(shape, terrain, cellPx = 12) {
+      let maxR = 0, maxC = 0;
+      for (const [r, c] of shape) {
+        if (r > maxR) maxR = r;
+        if (c > maxC) maxC = c;
+      }
+      const rows = maxR + 1, cols = maxC + 1;
+      const w = cols * cellPx + 2;
+      const h = rows * cellPx + 2;
+      const set = new Set(shape.map(([r, c]) => `${r},${c}`));
+      const t = TERRAIN_INFO[terrain] || TERRAIN_INFO.forest;
+      let rects = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = 1 + c * cellPx;
+          const y = 1 + r * cellPx;
+          if (set.has(`${r},${c}`)) {
+            rects += `<rect x="${x}" y="${y}" width="${cellPx - 1}" height="${cellPx - 1}" rx="2" fill="${t.color}" stroke="#FFFDF7" stroke-width="0.9"/>`;
+          } else {
+            // Shaded gap cell for non-contiguous shapes (Forgotten Forest coin / Bugbear / Goblin)
+            rects += `<rect x="${x + 1}" y="${y + 1}" width="${cellPx - 3}" height="${cellPx - 3}" rx="1.5" fill="none" stroke="${t.color}" stroke-width="0.9" stroke-dasharray="2 1.5" opacity="0.4"/>`;
+          }
+        }
+      }
+      return `<svg class="mini-poly-svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${rects}</svg>`;
+    }
+
+    // Solo Ambush 2x2 corner + curved arrow indicator SVG
+    function ambushCornerSvg(corner, dir) {
+      const boxPos = { TL: [3, 3], TR: [19, 3], BL: [3, 19], BR: [19, 19] }[corner];
+      const arrowPath = dir === 'cw'
+        ? `<path d="M13 6 A11 11 0 1 1 6 22" fill="none" stroke="#6B2378" stroke-width="2.4" stroke-linecap="round"/><polygon points="2,20 9,19 6,26" fill="#6B2378"/>`
+        : `<path d="M23 6 A11 11 0 1 0 30 22" fill="none" stroke="#6B2378" stroke-width="2.4" stroke-linecap="round"/><polygon points="34,20 27,19 30,26" fill="#6B2378"/>`;
+      return `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="2" y="2" width="32" height="32" rx="4" fill="#FFFDF7" stroke="#7B3487" stroke-width="2"/>
+        <line x1="18" y1="2" x2="18" y2="34" stroke="#DEC5E6" stroke-width="1"/>
+        <line x1="2" y1="18" x2="34" y2="18" stroke="#DEC5E6" stroke-width="1"/>
+        <rect x="${boxPos[0]}" y="${boxPos[1]}" width="14" height="14" rx="2" fill="#7B3487" opacity="0.32"/>
+        ${arrowPath}
+      </svg>`;
+    }
+
+    // Mini scoring card visual pictograms (clean geometric diagrams so every edict is readable at a glance!)
+    function miniScoringDiagram(id) {
+      const F = '#2F7D4E', V = '#C24B3B', A = '#D4941A', W = '#2576B3', M = '#6E6356', X = '#8F826E', E = '#FAF5E8', G = '#E59400';
+      const cell = (x, y, fill, extra = '', sz = 9.5) =>
+        `<rect x="${x}" y="${y}" width="${sz}" height="${sz}" rx="1.6" fill="${fill}" stroke="#5A4D3D" stroke-width="0.9"/>${extra}`;
+      const star = (x, y, txt, fs = 8) =>
+        `<text x="${x}" y="${y}" font-size="${fs}" font-weight="900" fill="#8C4E03" text-anchor="middle">${txt}</text>`;
+      switch (id) {
+        case 'sentinel_wood': // Edge forest +1
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            <path d="M5 4 H33 M5 4 V31" stroke="#241E17" stroke-width="2.2" stroke-linecap="round"/>
+            ${cell(8, 7, F)}${cell(19, 7, F)}${cell(8, 18, F)}${cell(19, 18, E)}
+            ${star(45, 22, '+1★', 9)}
+          </svg>`;
+        case 'treetower': // Surrounded forest +1
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(15, 2, X)}${cell(4, 13, X)}${cell(15, 13, F)}${cell(26, 13, X)}${cell(15, 24, X)}
+            ${star(46, 21, '+1★', 9)}
+          </svg>`;
+        case 'greenbough': // Row & Col with forest +1
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(6, 3, F)}${cell(17, 3, E)}${cell(28, 3, E)}
+            ${cell(6, 14, E)}${cell(17, 14, E)}${cell(28, 14, F)}
+            <line x1="4" y1="8" x2="39" y2="8" stroke="${G}" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+            <line x1="11" y1="2" x2="11" y2="25" stroke="${G}" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+            ${star(29, 34, '列/欄 +1★', 7.8)}
+          </svg>`;
+        case 'stoneside_forest': // Mountains linked by forest +3
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(4, 7, M, '<polygon points="8.8,9 6,14.5 11.6,14.5" fill="#FAF5E8"/>')}
+            ${cell(15, 7, F)}${cell(26, 7, F)}
+            ${cell(37, 7, M, '<polygon points="41.8,9 39,14.5 44.6,14.5" fill="#FAF5E8"/>')}
+            ${star(29, 31, '連山 +3★', 8.2)}
+          </svg>`;
+        case 'canal_lake': // Water <-> Farm +1
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(11, 5, W)}${cell(22, 5, A)}${cell(33, 5, W)}
+            <path d="M18 19 H40" stroke="${G}" stroke-width="1.6"/>
+            ${star(29, 32, '互鄰 +1★', 8.2)}
+          </svg>`;
+        case 'golden_granary': // Water adj Ruin +1, Farm on Ruin +3
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(5, 4, W)}${cell(16, 4, E, '<rect x="18.2" y="6.2" width="5" height="5" fill="none" stroke="#9A7E4D" stroke-width="1.2"/>')}
+            ${star(43, 12, '+1★', 8.5)}
+            ${cell(16, 20, A, '<rect x="18.2" y="22.2" width="5" height="5" fill="none" stroke="#FFF" stroke-width="1.2"/>')}
+            ${star(43, 28, '+3★', 8.5)}
+          </svg>`;
+        case 'mages_valley': // Water adj Mtn +2, Farm adj Mtn +1
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(12, 14, W)}${cell(24, 14, M, '<polygon points="28.8,16 26,21.5 31.6,21.5" fill="#FAF5E8"/>')}${cell(36, 14, A)}
+            ${star(17, 10, '+2★', 8.2)}${star(41, 10, '+1★', 8.2)}
+          </svg>`;
+        case 'shoreside_expanse': // Isolated Farm or Water clusters +3
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            <rect x="4" y="2" width="50" height="22" rx="3" fill="none" stroke="#8C7E6D" stroke-width="1.2" stroke-dasharray="2 2"/>
+            ${cell(11, 8, A)}${cell(37, 8, W)}
+            <text x="29" y="16" font-size="8.5" font-weight="900" fill="#C93A3A" text-anchor="middle">✕</text>
+            ${star(29, 34, '內陸 +3★', 8.2)}
+          </svg>`;
+        case 'wildholds': // 6+ village cluster +8
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(13, 3, V, '', 8.5)}${cell(23, 3, V, '', 8.5)}${cell(33, 3, V, '', 8.5)}
+            ${cell(13, 13, V, '', 8.5)}${cell(23, 13, V, '', 8.5)}${cell(33, 13, V, '', 8.5)}
+            ${star(29, 33, '6+格 +8★', 8)}
+          </svg>`;
+        case 'greengold_plains': // Village cluster adj 3+ terrains +3
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(24, 2, F, '', 8.5)}${cell(14, 12, W, '', 8.5)}${cell(24, 12, V, '', 8.5)}${cell(34, 12, A, '', 8.5)}
+            ${star(29, 33, '3地形 +3★', 7.8)}
+          </svg>`;
+        case 'great_city': // Largest village cluster not adj mountain +1/cell
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(8, 3, V, '', 8.5)}${cell(18, 3, V, '', 8.5)}${cell(8, 13, V, '', 8.5)}
+            ${cell(38, 7, M, '<line x1="37" y1="6" x2="48" y2="17" stroke="#C93A3A" stroke-width="2"/>', 9)}
+            ${star(29, 33, '最大 ×1★', 8)}
+          </svg>`;
+        case 'shieldgate': // 2nd largest village cluster +2/cell
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(7, 3, V, '', 8.5)}${cell(17, 3, V, '', 8.5)}${cell(7, 13, V, '', 8.5)}
+            ${cell(38, 7, V, `<rect x="36.8" y="5.8" width="11.4" height="11.4" rx="2" fill="none" stroke="${G}" stroke-width="1.8"/>`, 9)}
+            ${star(29, 33, '次大 ×2★', 8)}
+          </svg>`;
+        case 'borderlands': // Full row/col +6
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(7, 7, X, '', 9)}${cell(18, 7, X, '', 9)}${cell(29, 7, X, '', 9)}${cell(40, 7, X, '', 9)}
+            <rect x="5" y="5" width="46" height="13" rx="2.5" fill="none" stroke="${G}" stroke-width="1.6"/>
+            ${star(29, 32, '滿行/列 +6★', 7.6)}
+          </svg>`;
+        case 'broken_road': // Diagonal left-to-bottom +3
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            <path d="M7 4 V27 H36" fill="none" stroke="#241E17" stroke-width="2.2" stroke-linecap="round"/>
+            ${cell(10, 6, X, '', 8.5)}${cell(19.5, 15.5, X, '', 8.5)}
+            <line x1="12" y1="8" x2="27" y2="23" stroke="${G}" stroke-width="1.8"/>
+            ${star(45, 18, '+3★', 9)}
+          </svg>`;
+        case 'lost_barony': // Largest NxN filled square, 3 per side
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(6, 6, X, '', 9)}${cell(16.5, 6, X, '', 9)}${cell(6, 16.5, X, '', 9)}${cell(16.5, 16.5, X, '', 9)}
+            <rect x="4.5" y="4.5" width="22.5" height="22.5" rx="2.2" fill="none" stroke="${G}" stroke-width="1.8"/>
+            ${star(44, 20, '邊×3★', 8.4)}
+          </svg>`;
+        case 'cauldrons': // Surrounded empty cell +1
+          return `<svg viewBox="0 0 58 36" aria-hidden="true">
+            ${cell(15, 2, X)}${cell(4, 13, X)}${cell(15, 13, E)}${cell(26, 13, X)}${cell(15, 24, X)}
+            ${star(46, 21, '+1★', 9)}
+          </svg>`;
+        default:
+          return '';
+      }
+    }
+
+    /* =====================================================================
+     * 3. 16 OFFICIAL SCORING CARDS (4 DECKS × 4 CARDS) + EXACT EVALUATORS
+     * ===================================================================== */
+    function isFilledCell(grid, r, c) {
+      return grid[r][c].terrain !== 'empty';
+    }
+
+    function getClusters(grid, targetTerrain) {
+      const visited = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      const clusters = [];
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (visited[r][c] || grid[r][c].terrain !== targetTerrain) continue;
+          const queue = [[r, c]];
+          visited[r][c] = true;
+          const cells = [];
+          while (queue.length) {
+            const [cr, cc] = queue.shift();
+            cells.push([cr, cc]);
+            for (const [dr, dc] of DIRS) {
+              const nr = cr + dr, nc = cc + dc;
+              if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE &&
+                  !visited[nr][nc] && grid[nr][nc].terrain === targetTerrain) {
+                visited[nr][nc] = true;
+                queue.push([nr, nc]);
+              }
+            }
+          }
+          clusters.push(cells);
+        }
+      }
+      return clusters;
+    }
+
+    const SCORING_DECKS = [
+      // Deck 0: Forest
+      [
+        {
+          id: 'sentinel_wood', deck: 'forest', name: '前哨森林', soloTarget: 25,
+          shortRule: '相鄰地圖邊緣的每個森林格 +1★（角落只計 1★）',
+          evaluate(grid) {
+            const cells = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (grid[r][c].terrain === 'forest' && (r === 0 || r === GRID_SIZE - 1 || c === 0 || c === GRID_SIZE - 1)) {
+                  cells.push([r, c]);
+                }
+              }
+            }
+            return { points: cells.length, cells };
+          }
+        },
+        {
+          id: 'treetower', deck: 'forest', name: '樹塔', soloTarget: 17,
+          shortRule: '四邊皆被已填格或地圖邊緣包圍的每個森林格 +1★',
+          evaluate(grid) {
+            const cells = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (grid[r][c].terrain !== 'forest') continue;
+                let surrounded = true;
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !isFilledCell(grid, nr, nc)) {
+                    surrounded = false;
+                    break;
+                  }
+                }
+                if (surrounded) cells.push([r, c]);
+              }
+            }
+            return { points: cells.length, cells };
+          }
+        },
+        {
+          id: 'greenbough', deck: 'forest', name: '蔥鬱林海', soloTarget: 22,
+          shortRule: '含至少 1 個森林格的每一列與每一欄各 +1★',
+          evaluate(grid) {
+            const rows = new Set(), cols = new Set(), cells = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (grid[r][c].terrain === 'forest') {
+                  rows.add(r);
+                  cols.add(c);
+                  cells.push([r, c]);
+                }
+              }
+            }
+            return { points: rows.size + cols.size, cells };
+          }
+        },
+        {
+          id: 'stoneside_forest', deck: 'forest', name: '巨石山林', soloTarget: 18,
+          shortRule: '透過森林群集與另一座高山相連的每座高山 +3★',
+          evaluate(grid) {
+            const clusters = getClusters(grid, 'forest');
+            const linkedMountains = new Set();
+            const hlSet = new Set();
+            for (const cluster of clusters) {
+              const adjMtns = new Set();
+              for (const [r, c] of cluster) {
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && grid[nr][nc].terrain === 'mountain') {
+                    adjMtns.add(`${nr},${nc}`);
+                  }
+                }
+              }
+              if (adjMtns.size >= 2) {
+                for (const mk of adjMtns) {
+                  linkedMountains.add(mk);
+                  hlSet.add(mk);
+                }
+                for (const [r, c] of cluster) hlSet.add(`${r},${c}`);
+              }
+            }
+            const cells = Array.from(hlSet).map(k => k.split(',').map(Number));
+            return { points: linkedMountains.size * 3, cells };
+          }
+        }
+      ],
+      // Deck 1: Water & Farm
+      [
+        {
+          id: 'canal_lake', deck: 'water_farm', name: '運河湖', soloTarget: 24,
+          shortRule: '鄰接農場的每個湖泊格 +1★；鄰接湖泊的每個農場格 +1★',
+          evaluate(grid) {
+            const cells = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                const t = grid[r][c].terrain;
+                if (t !== 'water' && t !== 'farm') continue;
+                const want = t === 'water' ? 'farm' : 'water';
+                let hit = false;
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && grid[nr][nc].terrain === want) {
+                    hit = true;
+                    break;
+                  }
+                }
+                if (hit) cells.push([r, c]);
+              }
+            }
+            return { points: cells.length, cells };
+          }
+        },
+        {
+          id: 'golden_granary', deck: 'water_farm', name: '豐饒之地', soloTarget: 20,
+          shortRule: '與遺跡格相鄰的湖泊格 +1★；繪製於遺跡格上的農場格 +3★',
+          evaluate(grid) {
+            let points = 0;
+            const cells = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                const cell = grid[r][c];
+                if (cell.terrain === 'farm' && cell.isRuin) {
+                  points += 3;
+                  cells.push([r, c]);
+                } else if (cell.terrain === 'water') {
+                  let adjRuin = false;
+                  for (const [dr, dc] of DIRS) {
+                    const nr = r + dr, nc = c + dc;
+                    if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && grid[nr][nc].isRuin) {
+                      adjRuin = true;
+                      break;
+                    }
+                  }
+                  if (adjRuin) {
+                    points += 1;
+                    cells.push([r, c]);
+                  }
+                }
+              }
+            }
+            return { points, cells };
+          }
+        },
+        {
+          id: 'mages_valley', deck: 'water_farm', name: '魔法山谷', soloTarget: 22,
+          shortRule: '鄰接高山的湖泊格 +2★；鄰接高山的農場格 +1★',
+          evaluate(grid) {
+            let points = 0;
+            const cells = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                const t = grid[r][c].terrain;
+                if (t !== 'water' && t !== 'farm') continue;
+                let adjMtn = false;
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && grid[nr][nc].terrain === 'mountain') {
+                    adjMtn = true;
+                    break;
+                  }
+                }
+                if (adjMtn) {
+                  points += (t === 'water' ? 2 : 1);
+                  cells.push([r, c]);
+                }
+              }
+            }
+            return { points, cells };
+          }
+        },
+        {
+          id: 'shoreside_expanse', deck: 'water_farm', name: '廣闊湖岸', soloTarget: 27,
+          shortRule: '不鄰接湖泊與邊界的農場群集 +3★；不鄰接農場與邊界的湖泊群集 +3★',
+          evaluate(grid) {
+            let points = 0;
+            const cells = [];
+            for (const [type, forbidden] of [['farm', 'water'], ['water', 'farm']]) {
+              for (const cluster of getClusters(grid, type)) {
+                let valid = true;
+                for (const [r, c] of cluster) {
+                  if (r === 0 || r === GRID_SIZE - 1 || c === 0 || c === GRID_SIZE - 1) {
+                    valid = false;
+                    break;
+                  }
+                  for (const [dr, dc] of DIRS) {
+                    if (grid[r + dr][c + dc].terrain === forbidden) {
+                      valid = false;
+                      break;
+                    }
+                  }
+                  if (!valid) break;
+                }
+                if (valid) {
+                  points += 3;
+                  cells.push(...cluster);
+                }
+              }
+            }
+            return { points, cells };
+          }
+        }
+      ],
+      // Deck 2: Village
+      [
+        {
+          id: 'wildholds', deck: 'village', name: '荒野聚落', soloTarget: 16,
+          shortRule: '每個含 6 格以上的村莊群集 +8★',
+          evaluate(grid) {
+            let points = 0;
+            const cells = [];
+            for (const cluster of getClusters(grid, 'village')) {
+              if (cluster.length >= 6) {
+                points += 8;
+                cells.push(...cluster);
+              }
+            }
+            return { points, cells };
+          }
+        },
+        {
+          id: 'greengold_plains', deck: 'village', name: '肥沃平原', soloTarget: 21,
+          shortRule: '與 3 種以上不同地形（不含荒地）相鄰的每個村莊群集 +3★',
+          evaluate(grid) {
+            let points = 0;
+            const cells = [];
+            for (const cluster of getClusters(grid, 'village')) {
+              const adjTypes = new Set();
+              for (const [r, c] of cluster) {
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE) {
+                    const nt = grid[nr][nc].terrain;
+                    if (nt !== 'village' && SCORING_TERRAIN_TYPES.has(nt)) {
+                      adjTypes.add(nt);
+                    }
+                  }
+                }
+              }
+              if (adjTypes.size >= 3) {
+                points += 3;
+                cells.push(...cluster);
+              }
+            }
+            return { points, cells };
+          }
+        },
+        {
+          id: 'great_city', deck: 'village', name: '大城市', soloTarget: 16,
+          shortRule: '不與高山相鄰的最大村莊群集中，每格村莊 +1★',
+          evaluate(grid) {
+            let bestSize = 0;
+            let bestCluster = [];
+            for (const cluster of getClusters(grid, 'village')) {
+              let touchesMtn = false;
+              for (const [r, c] of cluster) {
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && grid[nr][nc].terrain === 'mountain') {
+                    touchesMtn = true;
+                    break;
+                  }
+                }
+                if (touchesMtn) break;
+              }
+              if (!touchesMtn && cluster.length > bestSize) {
+                bestSize = cluster.length;
+                bestCluster = cluster;
+              }
+            }
+            return { points: bestSize, cells: bestCluster };
+          }
+        },
+        {
+          id: 'shieldgate', deck: 'village', name: '神盾門', soloTarget: 20,
+          shortRule: '第二大的村莊群集中，每格村莊 +2★（平手最大則計其一）',
+          evaluate(grid) {
+            const clusters = getClusters(grid, 'village').sort((a, b) => b.length - a.length);
+            if (clusters.length < 2) return { points: 0, cells: [] };
+            return { points: clusters[1].length * 2, cells: clusters[1] };
+          }
+        }
+      ],
+      // Deck 3: Arrangement
+      [
+        {
+          id: 'borderlands', deck: 'arrangement', name: '邊境', soloTarget: 24,
+          shortRule: '每條完整填滿的列或欄 +6★（高山、怪獸、荒地皆算已填）',
+          evaluate(grid) {
+            let count = 0;
+            const hlSet = new Set();
+            for (let r = 0; r < GRID_SIZE; r++) {
+              let full = true;
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (!isFilledCell(grid, r, c)) { full = false; break; }
+              }
+              if (full) {
+                count++;
+                for (let c = 0; c < GRID_SIZE; c++) hlSet.add(`${r},${c}`);
+              }
+            }
+            for (let c = 0; c < GRID_SIZE; c++) {
+              let full = true;
+              for (let r = 0; r < GRID_SIZE; r++) {
+                if (!isFilledCell(grid, r, c)) { full = false; break; }
+              }
+              if (full) {
+                count++;
+                for (let r = 0; r < GRID_SIZE; r++) hlSet.add(`${r},${c}`);
+              }
+            }
+            return { points: count * 6, cells: Array.from(hlSet).map(k => k.split(',').map(Number)) };
+          }
+        },
+        {
+          id: 'broken_road', deck: 'arrangement', name: '崎嶇之路', soloTarget: 24,
+          shortRule: '從左邊界連至下邊界、完整填滿的每條右下斜線 +3★',
+          evaluate(grid) {
+            let count = 0;
+            const cells = [];
+            for (let r0 = 0; r0 < GRID_SIZE; r0++) {
+              const diag = [];
+              let full = true;
+              for (let k = 0; r0 + k < GRID_SIZE; k++) {
+                const r = r0 + k, c = k;
+                if (!isFilledCell(grid, r, c)) { full = false; break; }
+                diag.push([r, c]);
+              }
+              if (full) {
+                count++;
+                cells.push(...diag);
+              }
+            }
+            return { points: count * 3, cells };
+          }
+        },
+        {
+          id: 'lost_barony', deck: 'arrangement', name: '失落的莊園', soloTarget: 24,
+          shortRule: '最大完整填滿正方形的邊長每格 +3★（例 3×3 得 9★）',
+          evaluate(grid) {
+            const dp = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+            let maxSide = 0, bestR = 0, bestC = 0;
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (isFilledCell(grid, r, c)) {
+                  dp[r][c] = (r === 0 || c === 0)
+                    ? 1
+                    : 1 + Math.min(dp[r - 1][c], dp[r][c - 1], dp[r - 1][c - 1]);
+                  if (dp[r][c] > maxSide) {
+                    maxSide = dp[r][c];
+                    bestR = r;
+                    bestC = c;
+                  }
+                }
+              }
+            }
+            const cells = [];
+            if (maxSide > 0) {
+              for (let r = bestR - maxSide + 1; r <= bestR; r++) {
+                for (let c = bestC - maxSide + 1; c <= bestC; c++) {
+                  cells.push([r, c]);
+                }
+              }
+            }
+            return { points: maxSide * 3, cells };
+          }
+        },
+        {
+          id: 'cauldrons', deck: 'arrangement', name: '圍困之地', soloTarget: 20,
+          shortRule: '四邊皆被已填格或地圖邊緣包圍的每個空格 +1★',
+          evaluate(grid) {
+            const cells = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+              for (let c = 0; c < GRID_SIZE; c++) {
+                if (isFilledCell(grid, r, c)) continue;
+                let surrounded = true;
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !isFilledCell(grid, nr, nc)) {
+                    surrounded = false;
+                    break;
+                  }
+                }
+                if (surrounded) cells.push([r, c]);
+              }
+            }
+            return { points: cells.length, cells };
+          }
+        }
+      ]
+    ];
+
+    /* =====================================================================
+     * 4. PURE GEOMETRY, RULES & SOLO AMBUSH ENGINE
+     * ===================================================================== */
+    function normalizeShape(cells) {
+      let minR = Infinity, minC = Infinity;
+      for (const [r, c] of cells) {
+        if (r < minR) minR = r;
+        if (c < minC) minC = c;
+      }
+      return cells
+        .map(([r, c]) => [r - minR, c - minC])
+        .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    }
+
+    function rotateCW(cells) {
+      return normalizeShape(cells.map(([r, c]) => [c, -r]));
+    }
+
+    function flipH(cells) {
+      return normalizeShape(cells.map(([r, c]) => [r, -c]));
+    }
+
+    function transformShape(cells, rot, flipped) {
+      let s = cells.map(([r, c]) => [r, c]);
+      if (flipped) s = flipH(s);
+      for (let i = 0; i < (rot % 4); i++) s = rotateCW(s);
+      return normalizeShape(s);
+    }
+
+    function shapeBounds(cells) {
+      let maxR = 0, maxC = 0;
+      for (const [r, c] of cells) {
+        if (r > maxR) maxR = r;
+        if (c > maxC) maxC = c;
+      }
+      return { h: maxR + 1, w: maxC + 1 };
+    }
+
+    function allOrientations(cells) {
+      const seen = new Set();
+      const out = [];
+      for (const fl of [false, true]) {
+        for (let rot = 0; rot < 4; rot++) {
+          const s = transformShape(cells, rot, fl);
+          const key = s.map(([r, c]) => `${r},${c}`).join(';');
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(s);
+          }
+        }
+      }
+      return out;
+    }
+
+    function canPlaceAt(grid, shape, anchorR, anchorC, requireRuin) {
+      let hitsEmptyRuin = false;
+      for (const [dr, dc] of shape) {
+        const r = anchorR + dr, c = anchorC + dc;
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) {
+          return { ok: false, reason: '超出地圖邊界' };
+        }
+        if (grid[r][c].terrain !== 'empty') {
+          return { ok: false, reason: '不可覆蓋已有地形' };
+        }
+        if (grid[r][c].isRuin) hitsEmptyRuin = true;
+      }
+      if (requireRuin && !hitsEmptyRuin) {
+        return { ok: false, reason: '遺跡效果：須覆蓋至少 1 格遺跡' };
+      }
+      return { ok: true, reason: '' };
+    }
+
+    function hasAnyEmptySpace(grid) {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c].terrain === 'empty') return true;
+        }
+      }
+      return false;
+    }
+
+    function hasAnyUnfilledRuin(grid) {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c].isRuin && grid[r][c].terrain === 'empty') return true;
+        }
+      }
+      return false;
+    }
+
+    function canCardFit(grid, card, requireRuin) {
+      if (requireRuin && !hasAnyUnfilledRuin(grid)) return false;
+      const checkedShapes = new Set();
+      for (const opt of card.options) {
+        const sk = opt.shape.map(([r, c]) => `${r},${c}`).join(';');
+        if (checkedShapes.has(sk)) continue;
+        checkedShapes.add(sk);
+        for (const orient of allOrientations(opt.shape)) {
+          const { h, w } = shapeBounds(orient);
+          for (let r = 0; r <= GRID_SIZE - h; r++) {
+            for (let c = 0; c <= GRID_SIZE - w; c++) {
+              if (canPlaceAt(grid, orient, r, c, requireRuin).ok) return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    /**
+     * Official Solo Ambush Algorithm (Rulebook Page 12):
+     * Start at indicated corner, scan along outer edge in indicated arrow direction
+     * WITHOUT rotating or flipping the monster shape. If no legal placement on that ring,
+     * step 1 cell inward and repeat from same corner & direction until placed or impossible.
+     */
+    function findSoloAmbushPlacement(grid, ambushCard) {
+      const shape = normalizeShape(ambushCard.shape);
+      const { h, w } = shapeBounds(shape);
+      const maxR = GRID_SIZE - h;
+      const maxC = GRID_SIZE - w;
+
+      for (let d = 0; d <= maxR - d && d <= maxC - d; d++) {
+        const rMin = d, rMax = maxR - d;
+        const cMin = d, cMax = maxC - d;
+
+        // Build ring perimeter in exact corner + direction order
+        const ring = [];
+        const add = (r, c) => ring.push([r, c]);
+
+        // Edges: top (cMin..cMax at rMin), right (rMin..rMax at cMax),
+        // bottom (cMax..cMin at rMax), left (rMax..rMin at cMin)
+        const cwEdges = {
+          top:    () => { for (let c = cMin; c <= cMax; c++) add(rMin, c); },
+          right:  () => { for (let r = rMin; r <= rMax; r++) add(r, cMax); },
+          bottom: () => { for (let c = cMax; c >= cMin; c--) add(rMax, c); },
+          left:   () => { for (let r = rMax; r >= rMin; r--) add(r, cMin); }
+        };
+        const ccwEdges = {
+          left:   () => { for (let r = rMin; r <= rMax; r++) add(r, cMin); },
+          bottom: () => { for (let c = cMin; c <= cMax; c++) add(rMax, c); },
+          right:  () => { for (let r = rMax; r >= rMin; r--) add(r, cMax); },
+          top:    () => { for (let c = cMax; c >= cMin; c--) add(rMin, c); }
+        };
+
+        const orderMap = {
+          cw: {
+            TL: ['top', 'right', 'bottom', 'left'],
+            TR: ['right', 'bottom', 'left', 'top'],
+            BR: ['bottom', 'left', 'top', 'right'],
+            BL: ['left', 'top', 'right', 'bottom']
+          },
+          ccw: {
+            TL: ['left', 'bottom', 'right', 'top'],
+            BL: ['bottom', 'right', 'top', 'left'],
+            BR: ['right', 'top', 'left', 'bottom'],
+            TR: ['top', 'left', 'bottom', 'right']
+          }
+        };
+
+        const edgeFuncs = ambushCard.dir === 'cw' ? cwEdges : ccwEdges;
+        for (const e of orderMap[ambushCard.dir][ambushCard.corner]) {
+          edgeFuncs[e]();
+        }
+
+        const seen = new Set();
+        for (const [r, c] of ring) {
+          const key = `${r},${c}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          if (canPlaceAt(grid, shape, r, c, false).ok) {
+            return { anchorR: r, anchorC: c, cells: shape.map(([dr, dc]) => [r + dr, c + dc]) };
+          }
+        }
+      }
+      return null; // Official solo rule: disregard ambush if cannot legally fit
+    }
+
+    function countMonsterPenalties(grid) {
+      const penalized = new Set();
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (grid[r][c].terrain !== 'monster') continue;
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && grid[nr][nc].terrain === 'empty') {
+              penalized.add(`${nr},${nc}`);
+            }
+          }
+        }
+      }
+      return penalized;
+    }
+
+    function getSoloTitle(rating) {
+      for (const t of SOLO_TITLES) {
+        if (rating >= t.min) return t;
+      }
+      return SOLO_TITLES[SOLO_TITLES.length - 1];
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function createInitialGrid(mapId) {
+      const spec = MAPS[mapId];
+      const grid = Array.from({ length: GRID_SIZE }, () =>
+        Array.from({ length: GRID_SIZE }, () => ({
+          terrain: 'empty',
+          isRuin: false,
+          mtnClaimed: false
+        }))
+      );
+      for (const [r, c] of spec.mountains) grid[r][c].terrain = 'mountain';
+      for (const [r, c] of spec.ruins) grid[r][c].isRuin = true;
+      for (const [r, c] of spec.wastelands) grid[r][c].terrain = 'wasteland';
+      return grid;
+    }
+
+    /* =====================================================================
+     * 5. SUBTLE WEB AUDIO SOUND ENGINE
+     * ===================================================================== */
+    const Sound = (() => {
+      let ctx = null;
+      let muted = false;
+      function ensure() {
+        if (muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(freq, dur, type = 'triangle', gainVal = 0.08, delay = 0) {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+      return {
+        get muted() { return muted; },
+        toggle() { muted = !muted; return muted; },
+        tap()     { tone(520, 0.05, 'sine', 0.04); },
+        rotate()  { tone(640, 0.06, 'triangle', 0.05); },
+        place()   { tone(330, 0.09, 'triangle', 0.09); tone(495, 0.11, 'sine', 0.07, 0.04); },
+        coin()    { tone(880, 0.12, 'sine', 0.08, 0.02); tone(1318, 0.18, 'sine', 0.08, 0.1); },
+        ambush()  { tone(155, 0.22, 'sawtooth', 0.06); tone(130, 0.28, 'sawtooth', 0.06, 0.14); },
+        season()  { tone(440, 0.18, 'triangle', 0.07, 0); tone(554, 0.18, 'triangle', 0.07, 0.1); tone(659, 0.28, 'triangle', 0.08, 0.2); },
+        invalid() { tone(190, 0.09, 'square', 0.04); }
+      };
+    })();
+
+    /* =====================================================================
+     * 6. GAME STATE & CORE CONTROLLER
+     * ===================================================================== */
+    let selectedMapId = 'A';
+    let state = null;
+    let toastTimer = null;
+    let peekingFromModal = null;
+
+    const STORAGE_KEY = 'cartographers_solo_best_v1';
+
+    function loadBestScores() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function saveBestScore(mapId, rating, totalScore, title) {
+      const best = loadBestScores();
+      if (!best[mapId] || rating > best[mapId].rating) {
+        best[mapId] = { rating, totalScore, title };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(best)); } catch {}
+      }
+    }
+
+    function startNewGame(mapId) {
+      // Draw 1 random scoring card from each of the 4 decks, then shuffle their Edict A-D slots (Official Q1)
+      const chosenScoring = shuffle(SCORING_DECKS.map(deck => deck[Math.floor(Math.random() * deck.length)]));
+      const ambushReserve = shuffle(AMBUSH_CARDS);
+
+      state = {
+        mapId,
+        grid: createInitialGrid(mapId),
+        edicts: chosenScoring, // [A, B, C, D]
+        ambushReserve,         // remaining unused ambush cards
+        exploreDeck: [],       // current season draw pile
+        revealedCards: [],     // cards revealed this season
+        seasonIdx: 0,
+        seasonTime: 0,
+        coins: 0,
+        seasonRecords: [],     // [{ seasonIdx, e1, e2, coins, monsters, subtotal }]
+        ruinsPending: false,
+        phase: 'draw',         // 'draw' | 'ambush' | 'seasonScore' | 'gameOver'
+        currentCard: null,
+        isFallback1x1: false,
+        fallbackTerrain: 'forest',
+        selectedOptionIdx: 0,
+        rotation: 0,
+        flipped: false,
+        ghostAnchor: null,     // { r, c }
+        ambushPlacement: null, // { anchorR, anchorC, cells } | null
+        inspectedEdictIdx: null,
+        lastPlacedKeys: new Set(),
+        lastCoinPopIdx: -1
+      };
+
+      prepareSeasonDeck(true);
+      revealNextTurn();
+
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      closeAllModals();
+      renderAll();
+    }
+
+    function prepareSeasonDeck(isFirstSeason) {
+      // Keep any unrevealed ambush cards left in exploreDeck from previous season (Official Rule Page 9)
+      const carriedAmbushes = isFirstSeason
+        ? []
+        : state.exploreDeck.filter(c => c.type === 'ambush');
+      const nextAmbush = state.ambushReserve.pop();
+      const pool = [...EXPLORE_CARDS, ...carriedAmbushes];
+      if (nextAmbush) pool.push(nextAmbush);
+
+      state.exploreDeck = shuffle(pool);
+      state.revealedCards = [];
+      state.seasonTime = 0;
+      state.ruinsPending = false;
+    }
+
+    function revealNextTurn() {
+      // Reveal cards; immediately chain through Ruins cards
+      while (state.exploreDeck.length > 0) {
+        const card = state.exploreDeck.pop();
+        state.revealedCards.push(card);
+        state.seasonTime += card.time;
+
+        if (card.type === 'ruins') {
+          state.ruinsPending = true;
+          showToast(`🏛️ 翻出「${card.name}」！下張牌須覆蓋遺跡`);
+          continue;
+        }
+
+        if (card.type === 'ambush') {
+          // Official rule: Ambush resolves normally (NOT forced on ruins);
+          // if ruinsPending was true, it stays true for the NEXT non-ambush explore card!
+          state.currentCard = card;
+          state.phase = 'ambush';
+          state.ambushPlacement = findSoloAmbushPlacement(state.grid, card);
+          state.ghostAnchor = null;
+          Sound.ambush();
+          return;
+        }
+
+        // Normal explore card or Rift Lands
+        state.currentCard = card;
+        state.phase = 'draw';
+        state.selectedOptionIdx = 0;
+        state.rotation = 0;
+        state.flipped = false;
+        state.ghostAnchor = null;
+
+        // Check legality & official fallback rules (Errata E1/E2)
+        const anyEmpty = hasAnyEmptySpace(state.grid);
+        if (!anyEmpty) {
+          state.isFallback1x1 = true;
+          state.fallbackTerrain = 'forest';
+        } else if (card.type === 'rift') {
+          // Rift Lands is already 1x1 any of 5 terrains; if ruinsPending & unfilled ruin exists, must hit a ruin
+          if (state.ruinsPending && !hasAnyUnfilledRuin(state.grid)) {
+            state.isFallback1x1 = true; // no unfilled ruins left -> anywhere 1x1
+            state.fallbackTerrain = 'forest';
+          } else {
+            state.isFallback1x1 = false;
+          }
+        } else {
+          const fits = canCardFit(state.grid, card, state.ruinsPending);
+          state.isFallback1x1 = !fits;
+          if (state.isFallback1x1) {
+            state.fallbackTerrain = card.options[0]?.terrain || 'forest';
+          }
+        }
+        return;
+      }
+    }
+
+    function getActiveOption() {
+      if (state.isFallback1x1) {
+        return { terrain: state.fallbackTerrain, shape: [[0, 0]], hasCoin: false };
+      }
+      return state.currentCard.options[state.selectedOptionIdx];
+    }
+
+    function getCurrentTransformedShape() {
+      const opt = getActiveOption();
+      return transformShape(opt.shape, state.rotation, state.flipped);
+    }
+
+    function isRuinRequirementActive() {
+      return state.ruinsPending && !state.isFallback1x1;
+    }
+
+    function computeCenteredAnchor(cellR, cellC, shape) {
+      const { h, w } = shapeBounds(shape);
+      let r = cellR - Math.floor((h - 1) / 2);
+      let c = cellC - Math.floor((w - 1) / 2);
+      r = Math.max(0, Math.min(GRID_SIZE - h, r));
+      c = Math.max(0, Math.min(GRID_SIZE - w, c));
+      return { r, c };
+    }
+
+    function awardSurroundedMountains() {
+      let gained = 0;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = state.grid[r][c];
+          if (cell.terrain !== 'mountain' || cell.mtnClaimed) continue;
+          let surrounded = true;
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < GRID_SIZE && nc >= 0 && nc < GRID_SIZE && !isFilledCell(state.grid, nr, nc)) {
+              surrounded = false;
+              break;
+            }
+          }
+          if (surrounded) {
+            cell.mtnClaimed = true;
+            gained += addCoins(1);
+          }
+        }
+      }
+      return gained;
+    }
+
+    function addCoins(n) {
+      const before = state.coins;
+      state.coins = Math.min(MAX_COINS, state.coins + n);
+      const actual = state.coins - before;
+      if (actual > 0) state.lastCoinPopIdx = state.coins - 1;
+      return actual;
+    }
+
+    function confirmDrawPlacement() {
+      if (state.phase !== 'draw') return;
+
+      // Rare edge case: entire 11x11 board completely full
+      if (!hasAnyEmptySpace(state.grid)) {
+        state.ruinsPending = false;
+        afterTurnResolved();
+        return;
+      }
+
+      if (!state.ghostAnchor) return;
+      const opt = getActiveOption();
+      const shape = getCurrentTransformedShape();
+      const check = canPlaceAt(state.grid, shape, state.ghostAnchor.r, state.ghostAnchor.c, isRuinRequirementActive());
+      if (!check.ok) {
+        Sound.invalid();
+        showToast(check.reason);
+        return;
+      }
+
+      state.lastPlacedKeys = new Set();
+      state.lastCoinPopIdx = -1;
+      for (const [dr, dc] of shape) {
+        const r = state.ghostAnchor.r + dr;
+        const c = state.ghostAnchor.c + dc;
+        state.grid[r][c].terrain = opt.terrain;
+        state.lastPlacedKeys.add(`${r},${c}`);
+      }
+
+      let coinsEarned = 0;
+      if (!state.isFallback1x1 && opt.hasCoin) {
+        coinsEarned += addCoins(1);
+      }
+      coinsEarned += awardSurroundedMountains();
+
+      if (coinsEarned > 0) {
+        Sound.coin();
+        showToast(`🪙 獲得 +${coinsEarned} 枚金幣！`);
+      } else {
+        Sound.place();
+      }
+
+      // Ruins effect is now fulfilled
+      state.ruinsPending = false;
+      state.ghostAnchor = null;
+      afterTurnResolved();
+    }
+
+    function confirmAmbushPlacement() {
+      if (state.phase !== 'ambush') return;
+      state.lastPlacedKeys = new Set();
+      state.lastCoinPopIdx = -1;
+
+      if (state.ambushPlacement) {
+        for (const [r, c] of state.ambushPlacement.cells) {
+          state.grid[r][c].terrain = 'monster';
+          state.lastPlacedKeys.add(`${r},${c}`);
+        }
+        // Surrounding a mountain with monsters ALSO awards its coin!
+        const mtnCoins = awardSurroundedMountains();
+        if (mtnCoins > 0) {
+          Sound.coin();
+          showToast(`🪙 包圍高山 +${mtnCoins} 金幣！`);
+        } else {
+          Sound.place();
+        }
+      } else {
+        showToast('伏兵無法合法放置，已略過！');
+      }
+
+      // Resolved ambush card is permanently removed (not added back in next season)
+      // Note: ruinsPending stays intact if a ruins card was revealed right before this ambush!
+      state.ambushPlacement = null;
+      afterTurnResolved();
+    }
+
+    function afterTurnResolved() {
+      const season = SEASONS[state.seasonIdx];
+      // Check Phase: if seasonTime >= threshold AND we're not mid-ruins-chain (remember ruins+ambush still needs the explore card if time < threshold, and ambush/ruins add 0 time so time can only cross threshold on a non-0 explore card!)
+      if (state.seasonTime >= season.threshold && !state.ruinsPending) {
+        finishCurrentSeason();
+      } else {
+        revealNextTurn();
+        renderAll();
+      }
+    }
+
+    function finishCurrentSeason() {
+      const season = SEASONS[state.seasonIdx];
+      const [idx1, idx2] = season.edicts;
+      const e1Res = state.edicts[idx1].evaluate(state.grid);
+      const e2Res = state.edicts[idx2].evaluate(state.grid);
+      const coinPts = state.coins;
+      const monsterPenalty = countMonsterPenalties(state.grid).size;
+      const subtotal = e1Res.points + e2Res.points + coinPts - monsterPenalty;
+
+      state.seasonRecords.push({
+        seasonIdx: state.seasonIdx,
+        e1Idx: idx1, e1Pts: e1Res.points,
+        e2Idx: idx2, e2Pts: e2Res.points,
+        coins: coinPts,
+        monsters: monsterPenalty,
+        subtotal
+      });
+
+      state.phase = 'seasonScore';
+      Sound.season();
+      renderAll();
+      openSeasonModal();
+    }
+
+    function proceedAfterSeasonScore() {
+      closeModal('seasonModal');
+      if (state.seasonIdx >= 3) {
+        state.phase = 'gameOver';
+        openEndModal();
+        renderAll();
+        return;
+      }
+      state.seasonIdx += 1;
+      prepareSeasonDeck(false);
+      revealNextTurn();
+      renderAll();
+    }
+
+    function getCumulativeScore() {
+      return state.seasonRecords.reduce((sum, r) => sum + r.subtotal, 0);
+    }
+
+    /* =====================================================================
+     * 7. RENDERING
+     * ===================================================================== */
+    function renderAll() {
+      if (!state) return;
+      renderHud();
+      renderEdicts();
+      renderInspectBanner();
+      renderMap();
+      renderDock();
+    }
+
+    function renderHud() {
+      const season = SEASONS[state.seasonIdx];
+      const pill = document.getElementById('seasonPill');
+      pill.className = `season-pill ${season.css}`;
+      pill.textContent = `${season.icon} ${season.name}`;
+
+      document.getElementById('timeLabel').textContent = `${state.seasonTime}/${season.threshold}`;
+      const pipsEl = document.getElementById('timePips');
+      let pipsHtml = '';
+      for (let i = 0; i < season.threshold; i++) {
+        const cls = i < state.seasonTime
+          ? (state.seasonTime >= season.threshold ? 'time-pip over' : 'time-pip filled')
+          : 'time-pip';
+        pipsHtml += `<span class="${cls}"></span>`;
+      }
+      pipsEl.innerHTML = pipsHtml;
+
+      document.getElementById('hudCoins').textContent = `🪙 ${state.coins}`;
+      document.getElementById('hudScore').textContent = `★ ${getCumulativeScore()}`;
+      document.getElementById('mapSideLabel').textContent = MAPS[state.mapId].name;
+
+      // 14-coin track on map sheet bar
+      let trackHtml = '';
+      for (let i = 0; i < MAX_COINS; i++) {
+        const filled = i < state.coins ? ' filled' : '';
+        const pop = i === state.lastCoinPopIdx ? ' pop' : '';
+        trackHtml += `<span class="coin-dot${filled}${pop}"></span>`;
+      }
+      document.getElementById('coinTrack').innerHTML = trackHtml;
+    }
+
+    function renderEdicts() {
+      const season = SEASONS[state.seasonIdx];
+      const letters = ['A', 'B', 'C', 'D'];
+      const strip = document.getElementById('edictStrip');
+      strip.innerHTML = state.edicts.map((card, i) => {
+        const isActive = season.edicts.includes(i);
+        const isInsp = state.inspectedEdictIdx === i;
+        const evalRes = card.evaluate(state.grid);
+        return `
+          <button class="edict-mini${isActive ? ' active-season' : ''}${isInsp ? ' inspected' : ''}" data-edict="${i}" aria-label="法令 ${letters[i]} ${card.name}">
+            <div class="edict-head">
+              <span class="edict-letter">${letters[i]}</span>
+              <span class="edict-live-pts">${evalRes.points}★</span>
+            </div>
+            <div class="edict-diagram-box">${miniScoringDiagram(card.id)}</div>
+            <div class="edict-mini-name">${card.name}</div>
+            <div class="edict-solo-tag">目標 ${card.soloTarget}</div>
+          </button>`;
+      }).join('');
+
+      strip.querySelectorAll('.edict-mini').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.edict);
+          Sound.tap();
+          state.inspectedEdictIdx = (state.inspectedEdictIdx === idx) ? null : idx;
+          renderEdicts();
+          renderInspectBanner();
+          renderMap();
+        });
+      });
+    }
+
+    function renderInspectBanner() {
+      const banner = document.getElementById('inspectBanner');
+      if (state.inspectedEdictIdx === null) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const idx = state.inspectedEdictIdx;
+      const letters = ['A', 'B', 'C', 'D'];
+      const card = state.edicts[idx];
+      const evalRes = card.evaluate(state.grid);
+      const seasonsUsing = SEASONS.filter(s => s.edicts.includes(idx)).map(s => s.name).join('・');
+
+      document.getElementById('inspectDiag').innerHTML = miniScoringDiagram(card.id);
+      document.getElementById('inspectTitle').innerHTML =
+        `<span>[${letters[idx]}] ${card.name}</span>
+         <span style="color:#FFE28A">目前 ${evalRes.points}★</span>
+         <span style="font-size:11px;opacity:0.75;margin-left:auto">${seasonsUsing} · 目標 ${card.soloTarget}</span>`;
+      document.getElementById('inspectDesc').textContent = card.shortRule;
+      banner.classList.remove('hidden');
+    }
+
+    function renderMap() {
+      const gridEl = document.getElementById('mapGrid');
+      const threats = countMonsterPenalties(state.grid);
+
+      // Compute ghost preview map
+      const ghostCells = new Map(); // "r,c" -> { valid, terrain }
+      if (state.phase === 'draw' && state.ghostAnchor) {
+        const opt = getActiveOption();
+        const shape = getCurrentTransformedShape();
+        const check = canPlaceAt(state.grid, shape, state.ghostAnchor.r, state.ghostAnchor.c, isRuinRequirementActive());
+        for (const [dr, dc] of shape) {
+          const r = state.ghostAnchor.r + dr, c = state.ghostAnchor.c + dc;
+          if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
+            ghostCells.set(`${r},${c}`, { valid: check.ok, terrain: opt.terrain });
+          }
+        }
+      }
+
+      // Compute ambush preview set
+      const ambushSet = new Set();
+      if (state.phase === 'ambush' && state.ambushPlacement) {
+        for (const [r, c] of state.ambushPlacement.cells) ambushSet.add(`${r},${c}`);
+      }
+
+      // Compute inspected edict highlights
+      const edictHlSet = new Set();
+      if (state.inspectedEdictIdx !== null) {
+        const res = state.edicts[state.inspectedEdictIdx].evaluate(state.grid);
+        for (const [r, c] of res.cells) edictHlSet.add(`${r},${c}`);
+      }
+
+      const showRuinPulse = state.phase === 'draw' && isRuinRequirementActive();
+
+      let html = '';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = state.grid[r][c];
+          const key = `${r},${c}`;
+          let cls = `cell t-${cell.terrain}`;
+          if (cell.isRuin) cls += ' is-ruin';
+          if (showRuinPulse && cell.isRuin && cell.terrain === 'empty') cls += ' ruin-required';
+          if (state.lastPlacedKeys.has(key)) cls += ' just-placed';
+          if (ambushSet.has(key)) cls += ' ambush-preview';
+          if (edictHlSet.has(key)) cls += ' edict-hl';
+
+          const ghost = ghostCells.get(key);
+          if (ghost) cls += ghost.valid ? ' ghost-valid' : ' ghost-invalid';
+
+          let inner = '';
+          if (cell.terrain !== 'empty') {
+            inner += terrainSvg(cell.terrain);
+            if (cell.terrain === 'mountain') {
+              inner += `<span class="mtn-coin-badge${cell.mtnClaimed ? ' claimed' : ''}"></span>`;
+            }
+            if (cell.isRuin) inner += ruinCornerSvg();
+          } else if (cell.isRuin) {
+            inner += terrainSvg('ruin');
+          }
+
+          if (threats.has(key)) {
+            inner += `<span class="monster-threat" title="怪獸相鄰空位 -1★"></span>`;
+          }
+
+          if (ghost) {
+            inner += `<div class="ghost-overlay">${terrainSvg(ghost.terrain)}</div>`;
+          } else if (ambushSet.has(key)) {
+            inner += `<div class="ghost-overlay">${terrainSvg('monster')}</div>`;
+          }
+
+          html += `<div class="${cls}" data-r="${r}" data-c="${c}">${inner}</div>`;
+        }
+      }
+      gridEl.innerHTML = html;
+    }
+
+    function renderDock() {
+      const dock = document.getElementById('cardDock');
+      const timeBadge = document.getElementById('cardTimeBadge');
+      const nameEl = document.getElementById('cardName');
+      const tagSlot = document.getElementById('cardTagSlot');
+      const middle = document.getElementById('dockMiddle');
+      const hint = document.getElementById('dockHint');
+      const rotateBtn = document.getElementById('rotateBtn');
+      const flipBtn = document.getElementById('flipBtn');
+      const confirmBtn = document.getElementById('confirmBtn');
+
+      dock.classList.remove('ambush-mode', 'ruins-mode');
+      confirmBtn.classList.remove('ambush-btn');
+
+      if (!state.currentCard || state.phase === 'seasonScore' || state.phase === 'gameOver') {
+        timeBadge.textContent = '★';
+        nameEl.textContent = state.phase === 'gameOver' ? '旅程完成' : '季節結算中';
+        tagSlot.innerHTML = '';
+        middle.innerHTML = '';
+        hint.textContent = '';
+        rotateBtn.disabled = true;
+        flipBtn.disabled = true;
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      const card = state.currentCard;
+      timeBadge.textContent = `⏳ ${card.time}`;
+      nameEl.textContent = card.name;
+
+      // AMBUSH MODE
+      if (state.phase === 'ambush') {
+        dock.classList.add('ambush-mode');
+        tagSlot.innerHTML = `<span class="tag-pill tag-ambush">👾 伏兵襲擊</span>`;
+        const canFit = !!state.ambushPlacement;
+        middle.innerHTML = `
+          <div class="ambush-info">
+            <div class="ambush-corner-box">
+              ${ambushCornerSvg(card.corner, card.dir)}
+              <div class="ambush-desc">
+                <div>單人掃描：${card.cornerLabel}</div>
+                <div style="font-size:11px;opacity:0.85">${canFit ? '不可旋轉翻轉，已定位於紫色格' : '地圖無合法空位，直接略過！'}</div>
+              </div>
+            </div>
+            ${polySvg(card.shape, 'monster', 13)}
+          </div>`;
+        hint.className = 'dock-hint';
+        hint.textContent = state.ruinsPending ? '註：伏兵結算後，遺跡效果將套用於下一張探索牌' : '怪獸相鄰空格將於每季結算扣 -1★';
+        rotateBtn.disabled = true;
+        flipBtn.disabled = true;
+        confirmBtn.disabled = false;
+        confirmBtn.classList.add('ambush-btn');
+        confirmBtn.textContent = canFit ? '👾 確認伏兵落地' : '✓ 略過此伏兵';
+        return;
+      }
+
+      // DRAW MODE
+      const boardFull = !hasAnyEmptySpace(state.grid);
+      const tags = [];
+      if (state.ruinsPending && !state.isFallback1x1) {
+        dock.classList.add('ruins-mode');
+        tags.push(`<span class="tag-pill tag-ruin">🏛 須覆蓋遺跡</span>`);
+      }
+      if (state.isFallback1x1) {
+        tags.push(`<span class="tag-pill tag-fallback">無法放入 → 1×1 任選</span>`);
+      }
+      if (state.seasonTime >= SEASONS[state.seasonIdx].threshold) {
+        tags.push(`<span class="tag-pill tag-season-end">${tags.length ? '🔔 季末' : '🔔 本季末張'}</span>`);
+      }
+      tagSlot.innerHTML = tags.join('');
+
+      // Render Options
+      if (state.isFallback1x1 || card.type === 'rift') {
+        // 5-terrain picker for 1x1
+        const activeTerrain = state.isFallback1x1
+          ? state.fallbackTerrain
+          : card.options[state.selectedOptionIdx].terrain;
+        middle.innerHTML = `<div class="options-row">${
+          PLAYABLE_TERRAINS.map((t, idx) => `
+            <button class="opt-terrain-pill${activeTerrain === t ? ' selected' : ''}" data-terrain-pick="${t}" data-opt-idx="${idx}">
+              ${terrainSvg(t, '')}
+              <span>${TERRAIN_INFO[t].name}</span>
+            </button>`
+          ).join('')
+        }</div>`;
+        middle.querySelectorAll('.opt-terrain-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            Sound.tap();
+            if (state.isFallback1x1) {
+              state.fallbackTerrain = btn.dataset.terrainPick;
+            } else {
+              state.selectedOptionIdx = Number(btn.dataset.optIdx);
+            }
+            renderMap();
+            renderDock();
+          });
+        });
+      } else {
+        // Check if dual-shape (same terrain, Time 1) or dual-terrain (same shape, Time 2)
+        const sameShape = card.options.length === 2 &&
+          JSON.stringify(card.options[0].shape) === JSON.stringify(card.options[1].shape);
+
+        if (sameShape) {
+          // 1 shape preview + 2 terrain buttons
+          const activeOpt = card.options[state.selectedOptionIdx];
+          const curShape = transformShape(activeOpt.shape, state.rotation, state.flipped);
+          middle.innerHTML = `
+            <div class="options-row">
+              <div style="padding:4px 10px;background:var(--paper-soft);border:1.5px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:54px">
+                ${polySvg(curShape, activeOpt.terrain, 12)}
+              </div>
+              ${card.options.map((opt, idx) => `
+                <button class="opt-card${state.selectedOptionIdx === idx ? ' selected' : ''}" data-opt="${idx}">
+                  <span style="width:26px;height:26px;display:inline-flex">${terrainSvg(opt.terrain, '')}</span>
+                  <span style="font-size:14px;font-weight:800">${TERRAIN_INFO[opt.terrain].name}</span>
+                </button>`
+              ).join('')}
+            </div>`;
+        } else {
+          // 2 shapes (with optional coin badge)
+          middle.innerHTML = `
+            <div class="options-row">
+              ${card.options.map((opt, idx) => {
+                const isSel = state.selectedOptionIdx === idx;
+                const sh = isSel ? transformShape(opt.shape, state.rotation, state.flipped) : normalizeShape(opt.shape);
+                return `
+                  <button class="opt-card${isSel ? ' selected' : ''}" data-opt="${idx}">
+                    ${opt.hasCoin ? '<span class="opt-coin-badge">+1 🪙</span>' : ''}
+                    ${polySvg(sh, opt.terrain, 11)}
+                    <span style="font-size:12px;font-weight:800;color:${TERRAIN_INFO[opt.terrain].color}">${TERRAIN_INFO[opt.terrain].name}</span>
+                  </button>`;
+              }).join('')}
+            </div>`;
+        }
+
+        middle.querySelectorAll('.opt-card').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.opt);
+            if (state.selectedOptionIdx !== idx) {
+              Sound.tap();
+              state.selectedOptionIdx = idx;
+              if (state.ghostAnchor) {
+                const sh = getCurrentTransformedShape();
+                const { h, w } = shapeBounds(sh);
+                state.ghostAnchor = {
+                  r: Math.min(state.ghostAnchor.r, GRID_SIZE - h),
+                  c: Math.min(state.ghostAnchor.c, GRID_SIZE - w)
+                };
+              }
+              renderMap();
+              renderDock();
+            }
+          });
+        });
+      }
+
+      // Rotate / Flip & Confirm state
+      const isSingleCell = state.isFallback1x1 || card.type === 'rift';
+      rotateBtn.disabled = isSingleCell || boardFull;
+      flipBtn.disabled = isSingleCell || boardFull;
+
+      if (boardFull) {
+        hint.className = 'dock-hint';
+        hint.textContent = '地圖已完全填滿，點擊跳過此回合';
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = '✓ 結束此回合';
+        return;
+      }
+
+      if (!state.ghostAnchor) {
+        hint.className = 'dock-hint';
+        hint.textContent = isRuinRequirementActive()
+          ? '點擊發光的 🏛 遺跡附近放置形狀'
+          : '點擊或拖曳地圖格預覽位置';
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = '✓ 繪製';
+      } else {
+        const opt = getActiveOption();
+        const sh = getCurrentTransformedShape();
+        const check = canPlaceAt(state.grid, sh, state.ghostAnchor.r, state.ghostAnchor.c, isRuinRequirementActive());
+        if (check.ok) {
+          hint.className = 'dock-hint good';
+          const coinBonus = (!state.isFallback1x1 && opt.hasCoin) ? ' · 附帶 +1🪙' : '';
+          hint.textContent = `位置合法${coinBonus}，按「確認繪製」完成`;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = '✓ 確認繪製';
+        } else {
+          hint.className = 'dock-hint error';
+          hint.textContent = `✕ ${check.reason}（可移動、旋轉或翻轉）`;
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = '✓ 繪製';
+        }
+      }
+    }
+
+    /* =====================================================================
+     * 8. MODALS (SEASON SCORE, FINAL TITLE, DECK HISTORY, SCORE SHEET)
+     * ===================================================================== */
+    function renderLedgerHtml(targetId) {
+      const el = document.getElementById(targetId);
+      el.innerHTML = SEASONS.map((s, idx) => {
+        const rec = state.seasonRecords[idx];
+        const cls = rec ? (idx === state.seasonIdx ? 'ledger-cell current' : 'ledger-cell done') : 'ledger-cell';
+        return `
+          <div class="${cls}">
+            <div class="ledger-season">${s.icon} ${s.name}</div>
+            <div class="ledger-val">${rec ? rec.subtotal : '—'}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function openSeasonModal() {
+      const rec = state.seasonRecords[state.seasonRecords.length - 1];
+      const season = SEASONS[rec.seasonIdx];
+      const letters = ['A', 'B', 'C', 'D'];
+      const c1 = state.edicts[rec.e1Idx];
+      const c2 = state.edicts[rec.e2Idx];
+
+      document.getElementById('seasonModalTitle').textContent = `${season.icon} ${season.name}結算`;
+      document.getElementById('seasonScoreQuad').innerHTML = `
+        <div class="score-box pos">
+          <div class="score-box-left">
+            <span class="edict-letter" style="background:var(--gold);color:#FFF;border-color:#B8720C">${letters[rec.e1Idx]}</span>
+            <span class="score-box-label">${c1.name}</span>
+          </div>
+          <span class="score-box-val">+${rec.e1Pts}</span>
+        </div>
+        <div class="score-box pos">
+          <div class="score-box-left">
+            <span class="edict-letter" style="background:var(--gold);color:#FFF;border-color:#B8720C">${letters[rec.e2Idx]}</span>
+            <span class="score-box-label">${c2.name}</span>
+          </div>
+          <span class="score-box-val">+${rec.e2Pts}</span>
+        </div>
+        <div class="score-box coin">
+          <div class="score-box-left">
+            <span>🪙</span>
+            <span class="score-box-label">金幣軌</span>
+          </div>
+          <span class="score-box-val">+${rec.coins}</span>
+        </div>
+        <div class="score-box neg">
+          <div class="score-box-left">
+            <span>👾</span>
+            <span class="score-box-label">怪獸空位</span>
+          </div>
+          <span class="score-box-val">${rec.monsters > 0 ? '-' + rec.monsters : '0'}</span>
+        </div>`;
+
+      document.getElementById('seasonSubtotalVal').textContent = `${rec.subtotal >= 0 ? '+' : ''}${rec.subtotal} ★`;
+      renderLedgerHtml('seasonLedger');
+
+      const nextBtn = document.getElementById('nextSeasonBtn');
+      if (rec.seasonIdx < 3) {
+        const nextS = SEASONS[rec.seasonIdx + 1];
+        nextBtn.textContent = `進入${nextS.icon} ${nextS.name} →`;
+      } else {
+        nextBtn.textContent = '👑 查看最終稱號 →';
+      }
+      openModal('seasonModal');
+    }
+
+    function openEndModal() {
+      const totalScore = getCumulativeScore();
+      const targetSum = state.edicts.reduce((s, c) => s + c.soloTarget, 0);
+      const rating = totalScore - targetSum;
+      const rank = getSoloTitle(rating);
+
+      saveBestScore(state.mapId, rating, totalScore, rank.title);
+
+      document.getElementById('endBadge').textContent = rank.badge;
+      document.getElementById('endTitle').textContent = rank.title;
+      document.getElementById('endTitleEn').textContent = rank.en;
+      renderLedgerHtml('endLedger');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const breakdownStr = state.edicts.map((c, i) => `${letters[i]}:${c.soloTarget}`).join(' + ');
+      document.getElementById('soloMathBox').innerHTML = `
+        <div class="math-row"><span>四季累積聲望</span><span>${totalScore} ★</span></div>
+        <div class="math-row"><span>減：四張法令目標（${breakdownStr}）</span><span style="color:var(--danger)">-${targetSum}</span></div>
+        <div class="math-row total"><span>單人評等分數</span><span style="color:${rating >= 0 ? 'var(--forest)' : 'var(--danger)'}">${rating >= 0 ? '+' : ''}${rating}</span></div>`;
+
+      document.getElementById('titleLadder').innerHTML = SOLO_TITLES.map(t => `
+        <div class="ladder-item${t.title === rank.title ? ' earned' : ''}">
+          <span>${t.badge} ${t.title}</span>
+          <span>${t.label}</span>
+        </div>`).join('');
+
+      openModal('endModal');
+    }
+
+    function openDeckModal() {
+      const season = SEASONS[state.seasonIdx];
+      const ambLeft = state.exploreDeck.filter(c => c.type === 'ambush').length;
+      document.getElementById('deckStatusSummary').textContent =
+        `${season.icon} ${season.name}｜時限 ${state.seasonTime}/${season.threshold}｜牌庫剩餘 ${state.exploreDeck.length} 張（內含未現伏兵 ${ambLeft} 張）`;
+
+      document.getElementById('deckRevealedList').innerHTML = state.revealedCards.map(c => {
+        const cls = c.type === 'ambush' ? 'deck-chip ambush' : (c.type === 'ruins' ? 'deck-chip ruin' : 'deck-chip');
+        return `<span class="${cls}"><span>${c.name}</span><span style="opacity:0.75">⏳${c.time}</span></span>`;
+      }).join('');
+      openModal('deckModal');
+    }
+
+    function openScoreSheetModal() {
+      const letters = ['A', 'B', 'C', 'D'];
+      const body = document.getElementById('sheetBody');
+      body.innerHTML = SEASONS.map((s, idx) => {
+        const rec = state.seasonRecords[idx];
+        if (!rec) {
+          return `<div class="score-box" style="opacity:0.65">
+            <span class="score-box-label">${s.icon} ${s.name}（${letters[s.edicts[0]]}+${letters[s.edicts[1]]}）</span>
+            <span style="font-size:12px;font-weight:700;color:var(--ink-muted)">尚未結算</span>
+          </div>`;
+        }
+        return `<div class="score-box">
+          <div style="font-size:12px;font-weight:700;color:var(--ink-body)">
+            <b>${s.icon} ${s.name}</b>：${letters[rec.e1Idx]}+${rec.e1Pts} · ${letters[rec.e2Idx]}+${rec.e2Pts} · 🪙+${rec.coins} · 👾-${rec.monsters}
+          </div>
+          <span class="score-box-val" style="font-size:16px">${rec.subtotal}★</span>
+        </div>`;
+      }).join('') + `
+        <div class="season-subtotal-bar">
+          <span>目前累積（單人目標扣分：-${state.edicts.reduce((a, c) => a + c.soloTarget, 0)}）</span>
+          <span>${getCumulativeScore()} ★</span>
+        </div>`;
+      openModal('sheetModal');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeAllModals() {
+      ['seasonModal', 'endModal', 'guideModal', 'deckModal', 'menuModal', 'sheetModal'].forEach(closeModal);
+      document.getElementById('peekReturnBar').classList.add('hidden');
+      peekingFromModal = null;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('mapToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 1900);
+    }
+
+    /* =====================================================================
+     * 9. MAP POINTER / TOUCH INTERACTION (TAP + SMOOTH DRAG PREVIEW)
+     * ===================================================================== */
+    function initMapPointerHandlers() {
+      const wrap = document.getElementById('mapGridWrap');
+      let dragging = false;
+      let lastCellKey = '';
+
+      function cellFromEvent(e) {
+        const rect = document.getElementById('mapGrid').getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+        const c = Math.min(GRID_SIZE - 1, Math.max(0, Math.floor((x / rect.width) * GRID_SIZE)));
+        const r = Math.min(GRID_SIZE - 1, Math.max(0, Math.floor((y / rect.height) * GRID_SIZE)));
+        return { r, c };
+      }
+
+      function updateGhostFromPoint(e, isInitialTap) {
+        if (!state || state.phase !== 'draw') return;
+        const hit = cellFromEvent(e);
+        if (!hit) return;
+        const key = `${hit.r},${hit.c}`;
+        if (!isInitialTap && key === lastCellKey) return;
+        lastCellKey = key;
+
+        const sh = getCurrentTransformedShape();
+        const anchor = computeCenteredAnchor(hit.r, hit.c, sh);
+        if (!state.ghostAnchor || state.ghostAnchor.r !== anchor.r || state.ghostAnchor.c !== anchor.c) {
+          state.ghostAnchor = anchor;
+          if (isInitialTap) Sound.tap();
+          renderMap();
+          renderDock();
+        }
+      }
+
+      wrap.addEventListener('pointerdown', (e) => {
+        if (!state || state.phase !== 'draw') return;
+        dragging = true;
+        lastCellKey = '';
+        wrap.setPointerCapture(e.pointerId);
+        updateGhostFromPoint(e, true);
+      });
+
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateGhostFromPoint(e, false);
+      });
+
+      wrap.addEventListener('pointerup', () => { dragging = false; });
+      wrap.addEventListener('pointercancel', () => { dragging = false; });
+    }
+
+    /* =====================================================================
+     * 10. START SCREEN PREVIEWS & EVENT WIRING
+     * ===================================================================== */
+    function renderMiniMapPreview(mapId) {
+      const grid = createInitialGrid(mapId);
+      const cellPx = 8;
+      const size = GRID_SIZE * cellPx + 4;
+      let rects = `<rect width="${size}" height="${size}" fill="#FAF5E8"/>`;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const x = 2 + c * cellPx, y = 2 + r * cellPx;
+          const cell = grid[r][c];
+          let fill = '#F6F0E0';
+          if (cell.terrain === 'mountain') fill = '#6E6356';
+          else if (cell.terrain === 'wasteland') fill = '#3A342E';
+          else if (cell.isRuin) fill = '#E5B95C';
+          rects += `<rect x="${x}" y="${y}" width="${cellPx - 1}" height="${cellPx - 1}" rx="1.2" fill="${fill}"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" width="96" height="96" aria-hidden="true">${rects}</svg>`;
+    }
+
+    function renderStartScreen() {
+      document.getElementById('heroCrest').innerHTML = heroCrestSvg();
+      document.getElementById('heroTerrains').innerHTML =
+        ['forest', 'village', 'farm', 'water', 'monster'].map(t => `
+          <div class="hero-terrain-dot" style="background:${TERRAIN_INFO[t].bg};border-color:${TERRAIN_INFO[t].color}">
+            ${terrainSvg(t, '')}
+          </div>`).join('');
+
+      document.getElementById('previewMapA').innerHTML = renderMiniMapPreview('A');
+      document.getElementById('previewMapB').innerHTML = renderMiniMapPreview('B');
+
+      const best = loadBestScores();
+      for (const m of ['A', 'B']) {
+        const el = document.getElementById(`bestMap${m}`);
+        if (best[m]) {
+          const sign = best[m].rating >= 0 ? '+' : '';
+          el.textContent = `最高 ${sign}${best[m].rating} · ${best[m].title}`;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+    }
+
+    function updateSoundIcons() {
+      const icon = Sound.muted ? '🔇' : '🔊';
+      document.getElementById('soundToggleBtn').textContent = icon;
+      document.getElementById('startSoundBtn').textContent = icon;
+    }
+
+    function wireEvents() {
+      // Map selection
+      document.querySelectorAll('.map-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          Sound.tap();
+          selectedMapId = btn.dataset.map;
+          document.querySelectorAll('.map-choice').forEach(b => b.classList.toggle('selected', b.dataset.map === selectedMapId));
+        });
+      });
+
+      document.getElementById('startGameBtn').addEventListener('click', () => {
+        Sound.place();
+        startNewGame(selectedMapId);
+      });
+
+      document.getElementById('openGuideStartBtn').addEventListener('click', () => openModal('guideModal'));
+      document.getElementById('guideBtn').addEventListener('click', () => openModal('guideModal'));
+      document.getElementById('timeTrackBtn').addEventListener('click', () => openDeckModal());
+      document.getElementById('menuBtn').addEventListener('click', () => openModal('menuModal'));
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => { Sound.toggle(); updateSoundIcons(); });
+      document.getElementById('startSoundBtn').addEventListener('click', () => { Sound.toggle(); updateSoundIcons(); });
+
+      document.getElementById('inspectCloseBtn').addEventListener('click', () => {
+        state.inspectedEdictIdx = null;
+        renderEdicts();
+        renderInspectBanner();
+        renderMap();
+      });
+
+      // Rotate / Flip / Confirm
+      document.getElementById('rotateBtn').addEventListener('click', () => {
+        if (!state || state.phase !== 'draw') return;
+        Sound.rotate();
+        state.rotation = (state.rotation + 1) % 4;
+        if (state.ghostAnchor) {
+          const { h, w } = shapeBounds(getCurrentTransformedShape());
+          state.ghostAnchor = {
+            r: Math.min(state.ghostAnchor.r, GRID_SIZE - h),
+            c: Math.min(state.ghostAnchor.c, GRID_SIZE - w)
+          };
+        }
+        renderMap();
+        renderDock();
+      });
+
+      document.getElementById('flipBtn').addEventListener('click', () => {
+        if (!state || state.phase !== 'draw') return;
+        Sound.rotate();
+        state.flipped = !state.flipped;
+        if (state.ghostAnchor) {
+          const { h, w } = shapeBounds(getCurrentTransformedShape());
+          state.ghostAnchor = {
+            r: Math.min(state.ghostAnchor.r, GRID_SIZE - h),
+            c: Math.min(state.ghostAnchor.c, GRID_SIZE - w)
+          };
+        }
+        renderMap();
+        renderDock();
+      });
+
+      document.getElementById('confirmBtn').addEventListener('click', () => {
+        if (!state) return;
+        if (state.phase === 'ambush') confirmAmbushPlacement();
+        else if (state.phase === 'draw') confirmDrawPlacement();
+      });
+
+      // Season & End Modals
+      document.getElementById('nextSeasonBtn').addEventListener('click', () => proceedAfterSeasonScore());
+      document.getElementById('playAgainBtn').addEventListener('click', () => startNewGame(state.mapId));
+      document.getElementById('backHomeBtn').addEventListener('click', () => {
+        closeAllModals();
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById('startScreen').classList.remove('hidden');
+        renderStartScreen();
+      });
+
+      // Peek map from season/end modal
+      document.getElementById('peekMapBtn').addEventListener('click', () => {
+        peekingFromModal = 'seasonModal';
+        closeModal('seasonModal');
+        document.getElementById('peekReturnBar').classList.remove('hidden');
+      });
+      document.getElementById('endPeekMapBtn').addEventListener('click', () => {
+        peekingFromModal = 'endModal';
+        closeModal('endModal');
+        document.getElementById('peekReturnBar').classList.remove('hidden');
+      });
+      document.getElementById('peekReturnBtn').addEventListener('click', () => {
+        document.getElementById('peekReturnBar').classList.add('hidden');
+        if (peekingFromModal) openModal(peekingFromModal);
+        peekingFromModal = null;
+      });
+
+      // Menu buttons
+      document.getElementById('menuScoreSheetBtn').addEventListener('click', () => {
+        closeModal('menuModal');
+        openScoreSheetModal();
+      });
+      document.getElementById('menuRestartBtn').addEventListener('click', () => startNewGame(state.mapId));
+      document.getElementById('menuSwitchMapBtn').addEventListener('click', () => {
+        closeAllModals();
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById('startScreen').classList.remove('hidden');
+        renderStartScreen();
+      });
+
+      // Generic modal close triggers
+      document.querySelectorAll('[data-close]').forEach(el => {
+        el.addEventListener('click', () => closeModal(el.dataset.close));
+      });
+      ['guideModal', 'deckModal', 'menuModal', 'sheetModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      // Keyboard shortcuts for desktop players (R rotate, F flip, Enter confirm)
+      document.addEventListener('keydown', (e) => {
+        if (!state || state.phase !== 'draw') return;
+        if (e.key === 'r' || e.key === 'R') document.getElementById('rotateBtn').click();
+        else if (e.key === 'f' || e.key === 'F') document.getElementById('flipBtn').click();
+        else if (e.key === 'Enter' && !document.getElementById('confirmBtn').disabled) {
+          document.getElementById('confirmBtn').click();
+        }
+      });
+
+      initMapPointerHandlers();
+    }
+
+    /* =====================================================================
+     * 11. BUILT-IN RULES SELF-TEST SUITE (FOR VERIFICATION)
+     * ===================================================================== */
+    window.__cartographersDebug = {
+      MAPS, SEASONS, EXPLORE_CARDS, AMBUSH_CARDS, SCORING_DECKS, SOLO_TITLES,
+      createInitialGrid, findSoloAmbushPlacement, countMonsterPenalties, canCardFit, canPlaceAt,
+      getState: () => state,
+      runSelfTests() {
+        const results = [];
+        const assert = (name, cond, detail = '') => {
+          results.push({ name, pass: !!cond, detail });
+          if (!cond) throw new Error(`Test failed: ${name} (${detail})`);
+        };
+
+        // 1. Card counts
+        assert('13 Explore cards', EXPLORE_CARDS.length === 13);
+        assert('4 Ambush cards', AMBUSH_CARDS.length === 4);
+        assert('16 Scoring cards across 4 decks', SCORING_DECKS.length === 4 && SCORING_DECKS.every(d => d.length === 4));
+        assert('Map A: 5 mtns, 6 ruins, 0 waste', MAPS.A.mountains.length === 5 && MAPS.A.ruins.length === 6 && MAPS.A.wastelands.length === 0);
+        assert('Map B: 5 mtns, 6 ruins, 7 waste', MAPS.B.mountains.length === 5 && MAPS.B.ruins.length === 6 && MAPS.B.wastelands.length === 7);
+
+        const byId = Object.fromEntries(SCORING_DECKS.flat().map(c => [c.id, c]));
+
+        // 2. Sentinel Wood: corner counts once
+        let g = createInitialGrid('A');
+        g[0][0].terrain = 'forest'; g[0][5].terrain = 'forest'; g[5][10].terrain = 'forest'; g[4][4].terrain = 'forest';
+        assert('Sentinel Wood corner=1', byId.sentinel_wood.evaluate(g).points === 3);
+
+        // 3. Treetower: edge counts as filled, empty ruin does not
+        g = createInitialGrid('A');
+        g[0][0].terrain = 'forest'; g[0][1].terrain = 'farm'; g[1][0].terrain = 'water';
+        assert('Treetower corner surrounded', byId.treetower.evaluate(g).points === 1);
+
+        // 4. Greenbough: same cell scores row + col
+        g = createInitialGrid('A');
+        g[0][0].terrain = 'forest'; g[0][3].terrain = 'forest';
+        assert('Greenbough row+col', byId.greenbough.evaluate(g).points === 3);
+
+        // 5. Stoneside Forest: mountain linked by forest cluster scores 3 per mountain max
+        g = createInitialGrid('A'); // mtns at (1,3) and (2,8)
+        for (let c = 4; c <= 7; c++) g[1][c].terrain = 'forest';
+        g[1][8].terrain = 'forest'; // adjacent to (2,8)
+        assert('Stoneside Forest 2 linked mtns = 6', byId.stoneside_forest.evaluate(g).points === 6);
+
+        // 6. Canal Lake
+        g = createInitialGrid('A');
+        g[0][0].terrain = 'water'; g[0][1].terrain = 'farm'; g[0][2].terrain = 'water';
+        assert('Canal Lake 3 adjacent spaces = 3', byId.canal_lake.evaluate(g).points === 3);
+
+        // 7. Golden Granary: farm on ruin = +3, water adj ruin (even filled ruin) = +1, water ON ruin = 0
+        g = createInitialGrid('A'); // ruin at (1,5)
+        g[1][5].terrain = 'farm'; // +3
+        g[1][6].terrain = 'water'; // adj to ruin (1,5) => +1
+        g[2][1].terrain = 'water'; // ON ruin (2,1), not adj to another ruin => 0
+        assert('Golden Granary = 4', byId.golden_granary.evaluate(g).points === 4);
+
+        // 8. Mages Valley
+        g = createInitialGrid('A'); // mtn at (1,3)
+        g[1][2].terrain = 'water'; // +2
+        g[1][4].terrain = 'farm';  // +1
+        assert('Mages Valley = 3', byId.mages_valley.evaluate(g).points === 3);
+
+        // 9. Shoreside Expanse
+        g = createInitialGrid('A');
+        g[4][4].terrain = 'farm'; // valid interior +3
+        g[0][4].terrain = 'farm'; // edge => 0
+        g[6][6].terrain = 'water'; // valid interior +3
+        g[6][7].terrain = 'farm';  // touches water => both 0!
+        assert('Shoreside Expanse = 3', byId.shoreside_expanse.evaluate(g).points === 3);
+
+        // 10. Wildholds
+        g = createInitialGrid('A');
+        for (let c = 0; c < 6; c++) g[0][c].terrain = 'village';
+        assert('Wildholds 6 cluster = 8', byId.wildholds.evaluate(g).points === 8);
+
+        // 11. Greengold Plains: wasteland does NOT count as terrain type (Official EC1)
+        g = createInitialGrid('B'); // wasteland at (3,5),(4,4),(4,5)
+        g[3][4].terrain = 'village'; // adj to wasteland (3,5) & (4,4), plus add 2 real terrains only -> should be 0!
+        g[2][4].terrain = 'forest';
+        g[3][3].terrain = 'farm';
+        assert('Greengold Plains excludes wasteland', byId.greengold_plains.evaluate(g).points === 0);
+        g[3][4].terrain = 'village';
+        g[3][3].terrain = 'farm';
+        g[2][4].terrain = 'forest';
+        // add water at (3,4) neighbor? (3,4) neighbors are (2,4)=forest, (3,3)=farm, (3,5)=waste, (4,4)=waste -> extend village to (2,3)? (2,3) is mountain!
+        g[2][5].terrain = 'village'; // wait not connected; extend via (2,4) no. Put village at (0,5) surrounded by 3 terrains:
+        g[0][5].terrain = 'village';
+        g[0][4].terrain = 'forest'; g[0][6].terrain = 'water'; g[1][5].terrain = 'monster';
+        assert('Greengold Plains 3 real terrains = 3', byId.greengold_plains.evaluate(g).points === 3);
+
+        // 12. Great City (Official Q10 & EC5)
+        g = createInitialGrid('A'); // mtn at (1,3)
+        g[1][2].terrain = 'village'; g[1][1].terrain = 'village'; g[1][0].terrain = 'village'; // size 3 touches mtn -> disqualified
+        g[4][4].terrain = 'village'; // size 1 valid -> 1 pt
+        assert('Great City excludes mtn-adj cluster & allows size 1', byId.great_city.evaluate(g).points === 1);
+
+        // 13. Shieldgate (Official Q5 & Q7)
+        g = createInitialGrid('A');
+        g[0][0].terrain = 'village'; g[0][1].terrain = 'village';
+        assert('Shieldgate 1 cluster = 0', byId.shieldgate.evaluate(g).points === 0);
+        g[4][4].terrain = 'village'; g[4][5].terrain = 'village'; // tied largest [2,2]
+        g[8][8].terrain = 'village'; // [2,2,1]
+        assert('Shieldgate tied largest [2,2,1] = 4', byId.shieldgate.evaluate(g).points === 4);
+
+        // 14. Borderlands
+        g = createInitialGrid('A');
+        for (let c = 0; c < 11; c++) g[0][c].terrain = 'farm';
+        assert('Borderlands 1 row = 6', byId.borderlands.evaluate(g).points === 6);
+
+        // 15. Broken Road (Official EC4)
+        g = createInitialGrid('A');
+        g[10][0].terrain = 'farm'; // 1-space bottom-left diag (+3)
+        g[9][0].terrain = 'farm'; g[10][1].terrain = 'farm'; // 2-space diag (+3)
+        assert('Broken Road 2x2 corner = 6', byId.broken_road.evaluate(g).points === 6);
+
+        // 16. Lost Barony (Official EC2/EC3)
+        g = createInitialGrid('A');
+        for (let r = 3; r <= 5; r++) for (let c = 3; c <= 5; c++) if (g[r][c].terrain === 'empty') g[r][c].terrain = 'farm';
+        assert('Lost Barony 3x3 (including center mtn) = 9', byId.lost_barony.evaluate(g).points === 9);
+
+        // 17. Cauldrons
+        g = createInitialGrid('A');
+        g[0][1].terrain = 'farm'; g[1][0].terrain = 'farm'; // surrounds empty (0,0)
+        assert('Cauldrons corner empty = 1', byId.cauldrons.evaluate(g).points === 1);
+
+        // 18. Monster Penalty (empty space adjacent to 2 monsters only loses 1)
+        g = createInitialGrid('A');
+        g[0][1].terrain = 'monster'; g[1][0].terrain = 'monster';
+        // Empty neighbors: (0,0) [counted once!], (0,2), (1,1) [counted once!], (2,0) => 4 total
+        assert('Monster penalty no double count = 4', countMonsterPenalties(g).size === 4);
+
+        // 19. Solo Ambush corner scan
+        g = createInitialGrid('A');
+        const gnoll = AMBUSH_CARDS.find(a => a.id === 'gnoll_raid'); // TL ccw
+        const gp = findSoloAmbushPlacement(g, gnoll);
+        assert('Solo Gnoll starts at (0,0)', gp && gp.anchorR === 0 && gp.anchorC === 0);
+        const goblin = AMBUSH_CARDS.find(a => a.id === 'goblin_attack'); // BR ccw (3x3 -> anchor 8,8)
+        const gobP = findSoloAmbushPlacement(g, goblin);
+        assert('Solo Goblin starts at (8,8)', gobP && gobP.anchorR === 8 && gobP.anchorC === 8);
+
+        return { total: results.length, passed: results.filter(r => r.pass).length };
+      }
+    };
+
+    // Init
+    renderStartScreen();
+    wireEvents();
+  })();
+  </script>
+</body>
+</html>

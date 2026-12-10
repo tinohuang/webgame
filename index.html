@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>桌遊與小遊戲合集｜WebGame</title>
+  <meta name="description" content="適合手機遊玩的精選網頁桌遊與益智小遊戲：王國製圖師 Cartographers、骰子街 MACHI KORO、小小建築師加減法蓋大樓。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FAF5E8' stroke='%23B5A484' stroke-width='4'/%3E%3Cpolygon points='32,8 37,27 56,32 37,37 32,56 27,37 8,32 27,27' fill='%232F7D4E'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23FAF5E8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #EFE8D8;
+      --card: #FFFDF7;
+      --soft: #F6F0E1;
+      --border: #D6C9AE;
+      --border-strong: #B6A584;
+      --ink: #241E17;
+      --ink-body: #4D4337;
+      --ink-muted: #7F7260;
+      --shadow: rgba(54, 42, 26, 0.12);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(255, 252, 242, 0.8), transparent 52%),
+        radial-gradient(circle at 90% 100%, rgba(196, 179, 146, 0.35), transparent 52%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 24px 16px calc(32px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-header {
+      text-align: center;
+      padding: 4px 0 4px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .page-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .games-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .game-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 0 var(--border), 0 8px 20px var(--shadow);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+    }
+
+    .game-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--border-strong), 0 12px 24px var(--shadow);
+    }
+
+    .game-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    .game-card.featured {
+      border-color: #6EA884;
+      box-shadow: 0 4px 0 #6EA884, 0 10px 24px rgba(47, 125, 78, 0.14);
+    }
+
+    .game-thumb {
+      width: 76px;
+      height: 76px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid;
+      overflow: hidden;
+    }
+
+    .thumb-carto { background: #F5EEDB; border-color: #B9A782; }
+    .thumb-machi { background: #ECF5FC; border-color: #9AC5E8; }
+    .thumb-tower { background: #EAF9F0; border-color: #8FD9B2; }
+
+    .game-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .game-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .game-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .new-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #2F7D4E;
+      color: #FFFDF7;
+      letter-spacing: 0.04em;
+    }
+
+    .game-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-body);
+      line-height: 1.4;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 1px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--ink-body);
+    }
+
+    .go-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-body);
+      flex-shrink: 0;
+    }
+
+    .game-card.featured .go-arrow {
+      background: #2F7D4E;
+      border-color: #215D39;
+      color: #FFFDF7;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1 class="page-title">🎲 手機桌遊小館</h1>
+      <p class="page-sub">免安裝 · 開啟即玩 · 專為手機排版設計</p>
+    </header>
+
+    <section class="games-list" aria-label="遊戲列表">
+      <!-- 1. Cartographers -->
+      <a href="./cartographers.html" class="game-card featured" id="link-cartographers">
+        <div class="game-thumb thumb-carto">
+          <svg viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
+            <rect x="8" y="8" width="60" height="60" rx="8" fill="#FAF5E8" stroke="#A69370" stroke-width="2"/>
+            <!-- Mini 3x3 terrain map tiles -->
+            <rect x="14" y="14" width="15" height="15" rx="2.5" fill="#D5ECDC" stroke="#88C5A0" stroke-width="1"/>
+            <path d="M21.5 16.5 L17.5 23.5 H25.5 Z" fill="#2F7D4E"/>
+            <rect x="30.5" y="14" width="15" height="15" rx="2.5" fill="#D4E9F8" stroke="#85BCE2" stroke-width="1"/>
+            <path d="M33 21 Q35.5 18 38 21 T43 21" fill="none" stroke="#1F6EA8" stroke-width="2" stroke-linecap="round"/>
+            <rect x="47" y="14" width="15" height="15" rx="2.5" fill="#DBD2C2" stroke="#A89C89" stroke-width="1"/>
+            <path d="M49.5 26 L54.5 17 L59.5 26 Z" fill="#635A4F"/>
+
+            <rect x="14" y="30.5" width="15" height="15" rx="2.5" fill="#F9ECC7" stroke="#DFBF6B" stroke-width="1"/>
+            <path d="M21.5 43 V33 M18.5 37 L21.5 34.5 L24.5 37" fill="none" stroke="#B67B11" stroke-width="2" stroke-linecap="round"/>
+            <rect x="30.5" y="30.5" width="15" height="15" rx="2.5" fill="#F8DBD5" stroke="#E2998E" stroke-width="1"/>
+            <path d="M33 38 L38 33 L43 38 V43 H33 Z" fill="#C24B3B"/>
+            <rect x="47" y="30.5" width="15" height="15" rx="2.5" fill="#D5ECDC" stroke="#88C5A0" stroke-width="1"/>
+            <path d="M54.5 33 L50.5 40 H58.5 Z" fill="#2F7D4E"/>
+
+            <rect x="14" y="47" width="15" height="15" rx="2.5" fill="#EAD8EE" stroke="#BC8AC6" stroke-width="1"/>
+            <circle cx="21.5" cy="54.5" r="4.2" fill="#7B3487"/>
+            <rect x="30.5" y="47" width="15" height="15" rx="2.5" fill="#F9ECC7" stroke="#DFBF6B" stroke-width="1"/>
+            <rect x="47" y="47" width="15" height="15" rx="2.5" fill="#FEF5DA" stroke="#D98A16" stroke-width="1.4"/>
+            <circle cx="54.5" cy="54.5" r="4.5" fill="#F4B93B" stroke="#9A5F07" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="game-info">
+          <div class="game-title-row">
+            <h2 class="game-name">王國製圖師</h2>
+            <span class="new-badge">NEW</span>
+          </div>
+          <p class="game-desc">單人紙筆策略桌遊 · 四季法令計分、雙面官方地圖、單人稱號挑戰</p>
+          <div class="tag-row">
+            <span class="tag">單人遊玩</span>
+            <span class="tag">A/B 雙地圖</span>
+            <span class="tag">完整官方規則</span>
+          </div>
+        </div>
+        <div class="go-arrow">→</div>
+      </a>
+
+      <!-- 2. Machi Koro -->
+      <a href="./machi_koro.html" class="game-card" id="link-machi-koro">
+        <div class="game-thumb thumb-machi">
+          <svg viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
+            <rect x="11" y="29" width="22" height="35" rx="3" fill="#2B7BB9"/>
+            <rect x="15" y="34" width="5" height="5" rx="1" fill="#EDF6FC"/>
+            <rect x="24" y="34" width="5" height="5" rx="1" fill="#EDF6FC"/>
+            <rect x="15" y="43" width="5" height="5" rx="1" fill="#EDF6FC"/>
+            <rect x="24" y="43" width="5" height="5" rx="1" fill="#EDF6FC"/>
+            <rect x="36" y="16" width="29" height="48" rx="4" fill="#D4463E"/>
+            <polygon points="36,16 50.5,6 65,16" fill="#E58D24"/>
+            <rect x="42" y="24" width="6" height="6" rx="1" fill="#FFFDF8"/>
+            <rect x="53" y="24" width="6" height="6" rx="1" fill="#FFFDF8"/>
+            <rect x="42" y="35" width="6" height="6" rx="1" fill="#FFFDF8"/>
+            <rect x="53" y="35" width="6" height="6" rx="1" fill="#FFFDF8"/>
+            <!-- Die -->
+            <rect x="10" y="10" width="20" height="20" rx="4.5" fill="#FFFDF8" stroke="#231F1A" stroke-width="2"/>
+            <circle cx="15.5" cy="15.5" r="2" fill="#D4463E"/>
+            <circle cx="24.5" cy="15.5" r="2" fill="#231F1A"/>
+            <circle cx="20" cy="20" r="2" fill="#231F1A"/>
+            <circle cx="15.5" cy="24.5" r="2" fill="#231F1A"/>
+            <circle cx="24.5" cy="24.5" r="2" fill="#D4463E"/>
+          </svg>
+        </div>
+        <div class="game-info">
+          <div class="game-title-row">
+            <h2 class="game-name">骰子街 MACHI KORO</h2>
+          </div>
+          <p class="game-desc">擲骰建設城市、收租賺金幣，搶先蓋滿四座地標獲勝</p>
+          <div class="tag-row">
+            <span class="tag">多人輪流</span>
+            <span class="tag">城市建設</span>
+          </div>
+        </div>
+        <div class="go-arrow">→</div>
+      </a>
+
+      <!-- 3. Math Tower -->
+      <a href="./math_tower.html" class="game-card" id="link-math-tower">
+        <div class="game-thumb thumb-tower">
+          <svg viewBox="0 0 76 76" width="76" height="76" aria-hidden="true">
+            <rect x="18" y="48" width="40" height="16" rx="4" fill="#34B87A"/>
+            <rect x="21" y="32" width="34" height="16" rx="4" fill="#4AA8F5"/>
+            <rect x="25" y="16" width="26" height="16" rx="4" fill="#FFB830"/>
+            <polygon points="25,16 38,6 51,16" fill="#FF7B63"/>
+            <text x="38" y="60" font-size="11" font-weight="900" fill="#FFF" text-anchor="middle">1 + 2 = 3</text>
+            <text x="38" y="44" font-size="11" font-weight="900" fill="#FFF" text-anchor="middle">100 F</text>
+            <circle cx="38" cy="24" r="3.5" fill="#FFFDF7"/>
+          </svg>
+        </div>
+        <div class="game-info">
+          <div class="game-title-row">
+            <h2 class="game-name">小小建築師 · 加減法蓋大樓</h2>
+          </div>
+          <p class="game-desc">答對加減法一層層蓋大樓，解鎖新外觀挑戰 100 層</p>
+          <div class="tag-row">
+            <span class="tag">益智數學</span>
+            <span class="tag">親子同樂</span>
+          </div>
+        </div>
+        <div class="go-arrow">→</div>
+      </a>
+    </section>
+
+    <footer>tinohuang.github.io/webgame</footer>
+  </main>
+</body>
+</html>
